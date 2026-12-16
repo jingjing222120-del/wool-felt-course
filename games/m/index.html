@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EA">
+<link rel="icon" href="data:,">
+<title>毡语·饰界 · 移动版</title>
+<style>
+  :root{
+    --ink:#4A3A20; --ink-soft:#8A7550; --ink-faint:#B3A07A;
+    --butter:#EDC25C; --butter-d:#D9A83C; --honey:#B8862B; --honey-d:#8F6716;
+    --gold-grad:linear-gradient(120deg,#D9A83C,#B8862B 55%,#8F6716);
+    --glass:rgba(255,252,242,.6);
+    --glass-strong:rgba(255,253,246,.8);
+    --glass-line:rgba(255,255,255,.78);
+    --glass-shadow:0 18px 44px -20px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.85);
+    --tab-h:64px;
+    --ease:cubic-bezier(.22,.9,.24,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth; overflow-x:hidden; overflow-x:clip}
+  body{
+    background:linear-gradient(180deg,#FBF6EA,#F6EDD6);
+    color:var(--ink); font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.65; overflow-x:hidden; min-height:100vh;
+    padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));
+  }
+  .kai{font-family:"KaiTi","STKaiti",serif}
+  button{font-family:inherit}
+
+  /* ===== Hero：视频压底 + 竖排玻璃 ===== */
+  .hero{position:relative; overflow:hidden; padding:14px 18px 42px}
+  .hero-media{position:absolute; inset:0; z-index:0}
+  .hero-media video{width:100%; height:100%; object-fit:cover; opacity:.9}
+  .hero-veil{position:absolute; inset:0; z-index:1;
+    background:linear-gradient(180deg, rgba(251,246,234,.9) 0%, rgba(251,246,234,.55) 40%, rgba(248,240,220,.92) 100%)}
+  .sheet{position:absolute; border-radius:22px; pointer-events:none; z-index:1;
+    background:var(--glass); border:1px solid var(--glass-line);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    box-shadow:var(--glass-shadow)}
+  .sheet.a{width:150px;height:104px;top:7%;left:-46px;transform:rotate(-6deg)}
+  .sheet.b{width:120px;height:88px;top:30%;right:-40px;transform:rotate(5deg);
+    background:linear-gradient(135deg, rgba(196,212,164,.45), rgba(169,188,139,.25))}
+  @keyframes ds-drift{0%,100%{translate:0 0}50%{translate:0 -12px}}
+  .sheet{animation:ds-drift 9s ease-in-out infinite}
+  .sheet.b{animation-duration:12s; animation-delay:2s}
+
+  .hero-in{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; text-align:center}
+  .badge{display:inline-flex; align-items:center; gap:8px; margin-top:10px;
+    padding:7px 16px; border-radius:999px; font-size:12px; letter-spacing:2px; color:var(--ink-soft);
+    background:var(--glass-strong); border:1px solid var(--glass-line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 20px -12px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.9)}
+  .badge .b-dot{width:6px;height:6px;border-radius:50%;background:var(--butter-d);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5);opacity:.55}}
+  h1{font-family:"KaiTi","STKaiti",serif; font-weight:700;
+    font-size:clamp(38px,11vw,52px); line-height:1.2; letter-spacing:5px; margin:16px 0 4px;
+    text-shadow:0 2px 0 rgba(255,255,255,.7)}
+  .title-stack{position:relative}
+  .title-stack .l3,.title-stack .l2{position:absolute; inset:0}
+  .title-stack .l3{color:rgba(184,134,43,.16); transform:translate(5px,7px); filter:blur(.6px)}
+  .title-stack .l2{color:rgba(217,168,60,.32); transform:translate(2px,3px)}
+  .title-stack .l1{position:relative; z-index:2}
+  .title-stack .dot{display:inline-block; width:.14em; height:.14em; border-radius:50%; background:var(--gold-grad); margin:0 .18em; vertical-align:.24em}
+  .sub{color:var(--ink-soft); font-size:13.5px; letter-spacing:2px}
+
+  .ball-wrap{position:relative; width:min(250px,62vw); aspect-ratio:1; cursor:none; margin:8px 0 2px}
+  .ball-wrap canvas{display:block; width:100%; height:100%}
+  .ball-hint{position:absolute; left:50%; bottom:-4px; transform:translateX(-50%);
+    font-size:12px; letter-spacing:1px; color:var(--ink-soft); white-space:nowrap;
+    background:var(--glass-strong); border:1px solid var(--glass-line);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    padding:5px 14px; border-radius:999px;
+    box-shadow:0 8px 20px -12px rgba(150,105,30,.4), inset 0 1px 0 rgba(255,255,255,.9);
+    transition:opacity .4s}
+  .ball-hint b{color:var(--honey-d)}
+  .ball-hint.done{color:var(--honey-d)}
+
+  .cta-row{display:flex; flex-direction:column; gap:11px; width:100%; max-width:340px; margin-top:20px}
+  .cta{display:flex; align-items:center; justify-content:center; gap:8px;
+    text-decoration:none; font-size:15px; letter-spacing:3px; padding:14px 22px; border-radius:999px;
+    transition:transform .2s var(--ease), box-shadow .3s}
+  .cta:active{transform:scale(.96)}
+  .cta.main{color:#FFFDF4; background:var(--gold-grad);
+    box-shadow:0 14px 30px -10px rgba(143,103,22,.55), inset 0 6px 12px rgba(255,255,255,.35), inset 0 -6px 12px rgba(110,74,12,.26)}
+  .cta.ghost{color:var(--ink-soft); background:var(--glass-strong); border:1px solid var(--glass-line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 10px 24px -14px rgba(150,105,30,.4), inset 0 1px 0 rgba(255,255,255,.9)}
+  .cta .arr{transition:transform .3s}
+  .cta:active .arr{transform:translateX(4px)}
+
+  /* ===== 课程竖卡流 ===== */
+  .courses{max-width:520px; margin:0 auto; padding:34px 18px 10px}
+  .sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:18px}
+  .sec-head .no{font-family:"KaiTi",serif; font-size:12.5px; letter-spacing:3px; color:var(--honey);
+    border:1px solid rgba(184,134,43,.4); border-radius:999px; padding:3px 12px; background:var(--glass-strong)}
+  .sec-head h2{font-family:"KaiTi",serif; font-size:21px; letter-spacing:3px}
+  .sec-head .rule{flex:1; height:1px; background:linear-gradient(90deg, rgba(184,134,43,.4), transparent)}
+  .card{display:block; text-decoration:none; color:var(--ink); border-radius:22px; overflow:hidden;
+    background:var(--glass); border:1px solid var(--glass-line);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:var(--glass-shadow); margin-bottom:18px;
+    transition:transform .3s var(--ease), box-shadow .3s}
+  .card:active{transform:scale(.98)}
+  .card .ph{position:relative; aspect-ratio:16/9; overflow:hidden}
+  .card .ph img{width:100%; height:100%; object-fit:cover; display:block}
+  .card .ph::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,252,242,.1), rgba(74,58,32,.16))}
+  .card .bd{padding:14px 16px 16px}
+  .card .tag{font-size:11px; letter-spacing:2px; color:var(--honey-d); background:rgba(237,194,92,.32); border-radius:999px; padding:2px 10px}
+  .card h3{font-family:"KaiTi",serif; font-size:18.5px; letter-spacing:2px; margin:8px 0 3px}
+  .card p{font-size:13px; color:var(--ink-soft)}
+  .card .go{display:inline-flex; align-items:center; gap:5px; margin-top:9px; font-size:13px; letter-spacing:2px; color:var(--honey-d); font-weight:600}
+
+  /* ===== 底部标签栏 ===== */
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:120;
+    height:calc(var(--tab-h) + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
+    display:flex; background:rgba(255,253,246,.86);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border-top:1px solid rgba(184,134,43,.15);
+    box-shadow:0 -10px 30px -18px rgba(150,105,30,.35);
+  }
+  .tabbar a{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    text-decoration:none; color:var(--ink-faint); font-size:10.5px; letter-spacing:1px; transition:color .2s}
+  .tabbar a svg{width:22px; height:22px}
+  .tabbar a.here{color:var(--honey-d); font-weight:600}
+  .tabbar a:active{transform:scale(.92)}
+
+  footer{text-align:center; padding:20px 16px 26px; color:var(--ink-faint); font-size:12px; letter-spacing:2px}
+
+  @keyframes rise{from{opacity:0; transform:translateY(26px)}}
+  .hero-in>*{animation:rise .8s var(--ease) both}
+  .hero-in>*:nth-child(2){animation-delay:.08s}
+  .hero-in>*:nth-child(3){animation-delay:.16s}
+  .hero-in>*:nth-child(4){animation-delay:.24s}
+  .hero-in>*:nth-child(5){animation-delay:.32s}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(28px)} to{opacity:1; transform:translateY(0)}}
+  .reveal{opacity:0}
+  .reveal.in{animation:fadeUp .8s var(--ease) both}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important; transition:none!important}
+    .reveal{opacity:1}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-media">
+    <video autoplay muted loop playsinline preload="metadata" poster="../poster_v1.jpg" src="../../videos/bg_ambient.mp4"></video>
+  </div>
+  <div class="hero-veil"></div>
+  <span class="sheet a" aria-hidden="true"></span>
+  <span class="sheet b" aria-hidden="true"></span>
+
+  <div class="hero-in">
+    <span class="badge"><span class="b-dot"></span>微型通识课 · 学习工坊</span>
+    <div class="title-stack">
+      <span class="l3 kai" aria-hidden="true">毡语·饰界</span>
+      <span class="l2 kai" aria-hidden="true">毡语·饰界</span>
+      <h1 class="l1">毡语<span class="dot"></span>饰界</h1>
+    </div>
+    <p class="sub">羊毛毡文创与首饰设计 · 视频学习 × 互动</p>
+
+    <div class="ball-wrap" id="ballWrap">
+      <canvas id="ball" width="640" height="640"></canvas>
+      <div class="ball-hint" id="hint">用手指当毡针 · <b>点戳这颗羊毛球</b></div>
+    </div>
+
+    <div class="cta-row">
+      <a class="cta main" href="section1.html">开始第一节 <span class="arr">→</span></a>
+      <a class="cta ghost" href="process.html">工序总览</a>
+    </div>
+  </div>
+</header>
+
+<section class="courses">
+  <div class="sec-head reveal"><span class="no">课程</span><h2>三节课 · 从纤维到首饰</h2><span class="rule"></span></div>
+
+  <a class="card reveal" href="section1.html">
+    <span class="ph"><img src="../poster_v1.jpg" alt="第一节封面"></span>
+    <span class="bd">
+      <span class="tag">第一节 · 基础篇</span>
+      <h3>认识羊毛 · 混色与铺毛</h3>
+      <p>梳毛、配色、铺层——打好毡化的第一层基础。</p>
+      <span class="go">进入学习 →</span>
+    </span>
+  </a>
+  <a class="card reveal" href="section2.html">
+    <span class="ph"><img src="../poster_v2.jpg" alt="第二节封面"></span>
+    <span class="bd">
+      <span class="tag">第二节 · 立体篇</span>
+      <h3>从平面到立体 · 塑形</h3>
+      <p>戳制的力度与角度，让蓬松的毛团立起来。</p>
+      <span class="go">进入学习 →</span>
+    </span>
+  </a>
+  <a class="card reveal" href="section3.html">
+    <span class="ph"><img src="../poster_v3.jpg" alt="第三节封面"></span>
+    <span class="bd">
+      <span class="tag">第三节 · 成品篇</span>
+      <h3>镶嵌成饰 · 项链吊坠</h3>
+      <p>半球毡球坐入金属底托，完成属于你的首饰。</p>
+      <span class="go">进入学习 →</span>
+    </span>
+  </a>
+</section>
+
+<footer>毡语·饰界 · 微型通识课</footer>
+
+<nav class="tabbar">
+  <a class="here" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M4 11 L12 4 L20 11 V20 H14 V15 H10 V20 H4 Z" fill="currentColor" opacity=".9"/></svg>主页</a>
+  <a href="section1.html">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="currentColor" opacity=".85"/><path d="M10 9.2 L15 12 L10 14.8 Z" fill="#FFFDF4"/></svg>第一节</a>
+  <a href="section2.html">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="currentColor" opacity=".85"/><path d="M10 9.2 L15 12 L10 14.8 Z" fill="#FFFDF4"/></svg>第二节</a>
+  <a href="section3.html">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="currentColor" opacity=".85"/><path d="M10 9.2 L15 12 L10 14.8 Z" fill="#FFFDF4"/></svg>第三节</a>
+  <a href="process.html">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M4 12 C6 8 8 8 10 12 S14 16 16 12 18 8 20 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="4" cy="12" r="2" fill="currentColor"/><circle cx="20" cy="12" r="2" fill="currentColor"/></svg>工序</a>
+</nav>
+
+<script>
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 滚动渐显 */
+if(!reduceMotion){
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    el.style.animationDelay=`${(i%3)*.08}s`;
+    io.observe(el);
+  });
+}else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+
+/* 可戳毡球（触摸版） */
+{
+  const wrap=document.getElementById('ballWrap');
+  const cv=document.getElementById('ball');
+  const hint=document.getElementById('hint');
+  const ctx=cv.getContext('2d');
+  const CX=320, CY=330, R=225;
+  const NEEDLE=25;
+  let pokes=0, squash=0, vs=0, touched=false;
+  let parts=[];
+  const rng=Math.random;
+  const curls=Array.from({length:40},()=>({
+    x:(rng()-.5)*1.5, y:(rng()-.5)*1.5, r:14+rng()*40,
+    a0:rng()*Math.PI*2, a1:1.4+rng()*2.2, w:2.5+rng()*3, light:rng()<.45
+  })).filter(c=>Math.hypot(c.x,c.y)<.82);
+
+  function spawnFluff(x,y,n){
+    for(let i=0;i<n;i++){
+      const a=rng()*Math.PI*2, sp=1.5+rng()*4.5;
+      parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.2,s:3+rng()*7,life:1});
+    }
+  }
+  function pos(e){
+    const r=cv.getBoundingClientRect();
+    return [(e.clientX-r.left)/r.width*640,(e.clientY-r.top)/r.height*640];
+  }
+  wrap.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    const [x,y]=pos(e); touched=true;
+    if(Math.hypot(x-CX,y-CY)<R*1.1){
+      pokes++; vs-=.32; spawnFluff(x,y,10+(rng()*6|0));
+      if(navigator.vibrate) try{navigator.vibrate(12)}catch(_){}
+      const pct=Math.min(100,Math.round(pokes/NEEDLE*100));
+      if(pokes>=NEEDLE){
+        hint.classList.add('done');
+        hint.innerHTML='✦ 毡化完成 · 去<b>第一节</b>亲手做一颗 →';
+        spawnFluff(CX,CY,50);
+      }else hint.innerHTML=`已戳 <b>${pokes}</b> 针 · 毡化 <b>${pct}%</b>`;
+    }
+  },{passive:false});
+
+  let t=0;
+  function frame(){
+    t+=.016;
+    const k=.14,c=.18;
+    vs+=(-k*squash-c*vs); squash+=vs;
+    parts=parts.filter(p=>p.life>0);
+    for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=.12; p.vx*=.985; p.life-=.02; }
+    ctx.clearRect(0,0,640,640);
+    const fuzz=Math.max(0,1-pokes/NEEDLE);
+    const sq=1+squash;
+    ctx.save();
+    ctx.translate(CX,CY+R+22); ctx.scale(1-squash*.4,1);
+    const shg=ctx.createRadialGradient(0,0,10,0,0,R*.85);
+    shg.addColorStop(0,'rgba(150,112,40,.15)'); shg.addColorStop(1,'rgba(150,112,40,0)');
+    ctx.fillStyle=shg;
+    ctx.beginPath(); ctx.ellipse(0,0,R*.85-squash*30,26-squash*7,0,0,7); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(CX,CY); ctx.scale(2-sq,sq); ctx.translate(-CX,-CY);
+    const wob=fuzz;
+    const silhouette=()=>{
+      ctx.beginPath();
+      const N=180;
+      for(let i=0;i<=N;i++){
+        const a=i/N*Math.PI*2;
+        const r=R*(1+wob*(.014*Math.sin(a*7+t*.6)+.009*Math.sin(a*11-t*.4+2)));
+        const x=CX+Math.cos(a)*r, y=CY+Math.sin(a)*r;
+        i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      }
+      ctx.closePath();
+    };
+    ctx.save();
+    ctx.filter='blur(10px)'; ctx.globalAlpha=.4; ctx.fillStyle='#F3CE7E';
+    ctx.translate(CX,CY); ctx.scale(1.04,1.04); ctx.translate(-CX,-CY);
+    silhouette(); ctx.fill(); ctx.restore();
+    silhouette();
+    const g=ctx.createRadialGradient(CX-R*.34,CY-R*.44,R*.04,CX,CY,R*1.08);
+    g.addColorStop(0,'#FFF6DC'); g.addColorStop(.34,'#F9DFA0'); g.addColorStop(.66,'#F0C36A');
+    g.addColorStop(.9,'#E2A94C'); g.addColorStop(1,'#D89E44');
+    ctx.fillStyle=g; ctx.fill();
+    ctx.save(); silhouette(); ctx.clip();
+    ctx.globalCompositeOperation='screen';
+    const ig=ctx.createRadialGradient(CX+R*.1,CY+R*.28,R*.05,CX+R*.06,CY+R*.2,R*.95);
+    ig.addColorStop(0,'rgba(255,226,150,.5)'); ig.addColorStop(.55,'rgba(255,214,140,.16)'); ig.addColorStop(1,'rgba(255,214,140,0)');
+    ctx.fillStyle=ig; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    const blush=ctx.createRadialGradient(CX+R*.45,CY-R*.3,0,CX+R*.45,CY-R*.3,R*.55);
+    blush.addColorStop(0,'rgba(242,158,128,.16)'); blush.addColorStop(1,'rgba(242,158,128,0)');
+    ctx.fillStyle=blush; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    const sage=ctx.createRadialGradient(CX-R*.5,CY+R*.42,0,CX-R*.5,CY+R*.42,R*.55);
+    sage.addColorStop(0,'rgba(164,186,128,.15)'); sage.addColorStop(1,'rgba(164,186,128,0)');
+    ctx.fillStyle=sage; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    ctx.globalCompositeOperation='source-over';
+    const eg=ctx.createRadialGradient(CX,CY,R*.7,CX,CY,R*1.1);
+    eg.addColorStop(0,'rgba(170,116,36,0)'); eg.addColorStop(1,'rgba(170,116,36,.16)');
+    ctx.fillStyle=eg; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    ctx.globalCompositeOperation='screen';
+    const rim=ctx.createRadialGradient(CX-R*.28,CY-R*.34,R*.72,CX-R*.1,CY-R*.12,R*1.28);
+    rim.addColorStop(0,'rgba(255,244,214,0)'); rim.addColorStop(.82,'rgba(255,240,200,.05)');
+    rim.addColorStop(.96,'rgba(255,246,220,.38)'); rim.addColorStop(1,'rgba(255,246,220,0)');
+    ctx.fillStyle=rim; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    const hg=ctx.createRadialGradient(CX-R*.36,CY-R*.46,6,CX-R*.36,CY-R*.46,R*.8);
+    hg.addColorStop(0,'rgba(255,252,240,.75)'); hg.addColorStop(.4,'rgba(255,250,232,.28)'); hg.addColorStop(1,'rgba(255,250,232,0)');
+    ctx.fillStyle=hg; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    ctx.globalCompositeOperation='source-over';
+    ctx.lineCap='round';
+    for(const c of curls){
+      const cx2=CX+c.x*R, cy2=CY+c.y*R;
+      const al=(c.light?.2:.1)*(.45+fuzz*.55);
+      ctx.strokeStyle=c.light?`rgba(255,250,228,${al})`:`rgba(186,132,44,${al})`;
+      ctx.lineWidth=c.w*.8;
+      ctx.beginPath(); ctx.arc(cx2,cy2,c.r,c.a0,c.a0+c.a1); ctx.stroke();
+    }
+    ctx.restore(); ctx.restore();
+    for(const p of parts){
+      const al=Math.max(0,p.life);
+      ctx.globalAlpha=al*.85; ctx.fillStyle='#F2DDA4';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill();
+      ctx.globalAlpha=al*.5; ctx.fillStyle='#FBEFCB';
+      ctx.beginPath(); ctx.arc(p.x-p.s*.25,p.y-p.s*.25,p.s*.55,0,7); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    /* 首次触摸前的引导指尖 */
+    if(!touched && !reduceMotion){
+      const bx=CX+R*.3, by=CY-R*.1+Math.sin(t*2)*10;
+      ctx.globalAlpha=.55; ctx.fillStyle='#C98F2E';
+      ctx.beginPath(); ctx.arc(bx,by,16,0,7); ctx.fill();
+      ctx.globalAlpha=1;
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+  if(reduceMotion){
+    document.querySelectorAll('.hero-media video').forEach(v=>v.pause());
+  }
+}
+</script>
+</body>
+</html>

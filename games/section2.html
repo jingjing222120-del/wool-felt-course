@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>if(!/\/m\//.test(location.pathname)&&/Android|iPhone|Mobile/i.test(navigator.userAgent))location.replace(location.href.replace(/([^\/]+\.html)(\?.*)?$/,"m/$1$2"));</script>
+<link rel="icon" href="data:,">
+<title>第二节 · 毡语·饰界</title>
+<style>
+  :root{
+    --bg:#FAF3E3; --bg2:#F6ECD3; --card:#FFFDF4;
+    --ink:#574527; --ink-soft:#8A7550;
+    --butter:#EDC25C; --butter-d:#D9A83C; --honey:#B8862B;
+    --sage:#A9BC8B; --coral:#C97B5D;
+    --shadow:0 18px 44px -18px rgba(190,150,70,.35);
+    --stitch:2px dashed rgba(138,117,80,.35);
+    --gold-grad:linear-gradient(120deg,#D9A83C,#B8862B 55%,#8F6716);
+    --glass:rgba(255,252,242,.6);
+    --glass-strong:rgba(255,253,246,.78);
+    --glass-line:rgba(255,255,255,.78);
+    --glass-shadow:0 24px 60px -24px rgba(150,105,30,.32), inset 0 1px 0 rgba(255,255,255,.8);
+    --ease:cubic-bezier(.22,.9,.24,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth; overflow-x:hidden; overflow-x:clip}
+  body{
+    background:linear-gradient(180deg,#FBF6EA,#F6EDD6);
+    color:var(--ink); font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.7; overflow-x:hidden;
+  }
+  h2,h3,.kai{font-family:"KaiTi","STKaiti",serif}
+
+  .progress{
+    position:fixed; top:0; left:0; right:0; height:5px; z-index:120;
+    background:linear-gradient(90deg,var(--butter),var(--honey),var(--coral));
+    transform-origin:0 50%; transform:scaleX(0); border-radius:0 4px 4px 0;
+  }
+  @supports (animation-timeline: scroll()){
+    .progress{ animation:grow-x linear both; animation-timeline:scroll(root); }
+  }
+  @keyframes grow-x{ from{transform:scaleX(0)} to{transform:scaleX(1)} }
+
+  .nav{
+    position:sticky; top:0; z-index:110;
+    display:flex; align-items:center; gap:20px;
+    padding:14px clamp(18px,4vw,44px);
+    background:rgba(251,246,234,.55); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid transparent;
+    transition:padding .4s var(--ease), box-shadow .4s, background .4s, border-color .4s;
+  }
+  .nav.scrolled{
+    padding:8px clamp(18px,4vw,44px);
+    background:rgba(255,253,246,.8);
+    border-bottom-color:rgba(184,134,43,.16);
+    box-shadow:0 12px 34px -18px rgba(150,105,30,.3);
+  }
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink)}
+  .brand svg{transition:transform .4s var(--ease)}
+  .nav.scrolled .brand svg{transform:scale(.86)}
+  .brand .bt{font-family:"KaiTi",serif; font-size:20px; letter-spacing:3px; font-weight:700}
+  .nav-links{margin-left:auto; display:flex; gap:6px}
+  .nav-links a{
+    text-decoration:none; color:var(--ink-soft); font-size:14px; letter-spacing:2px;
+    padding:7px 16px; border-radius:999px; transition:.25s;
+  }
+  .nav-links a:hover{color:var(--ink); background:rgba(237,194,92,.25)}
+  .nav-links a.here{color:var(--ink); background:rgba(237,194,92,.35)}
+
+  main{max-width:1220px; margin:0 auto; padding:14px 22px 70px}
+  .sec-head{display:flex; align-items:baseline; gap:16px; margin:26px 0 24px}
+  .sec-head .tag{font-family:"KaiTi",serif; font-size:26px; letter-spacing:5px}
+  .sec-head .tag::before{content:"◆ "; color:var(--butter-d); font-size:18px}
+  .sec-head .line{flex:1; height:1px; border:none; background:linear-gradient(90deg, rgba(184,134,43,.4), transparent)}
+  .sec-head .note{font-size:13px; color:var(--ink-soft); letter-spacing:1px}
+
+  @keyframes rise-in{from{opacity:0; transform:translateY(46px) scale(.98)} to{opacity:1; transform:none}}
+  @supports (animation-timeline: view()){
+    .reveal{animation:rise-in linear both; animation-timeline:view(); animation-range:entry 0% entry 62%}
+  }
+  .no-sda .reveal{opacity:0; transform:translateY(46px); transition:opacity .8s var(--ease), transform .8s var(--ease)}
+  .no-sda .reveal.in{opacity:1; transform:none}
+
+  /* ===== 放大版视频卡（占满整行） ===== */
+  .vcard{
+    background:var(--glass); border-radius:26px; overflow:hidden;
+    border:1px solid var(--glass-line); box-shadow:var(--glass-shadow);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  .vframe{position:relative; background:#F2E8CE; cursor:pointer}
+  .vframe video{display:block; width:100%; aspect-ratio:16/9; object-fit:contain; background:#20180F}
+  .vcover{
+    position:absolute; inset:0; display:grid; place-items:center;
+    background:linear-gradient(180deg, rgba(87,69,39,0) 40%, rgba(87,69,39,.28));
+    transition:opacity .4s;
+  }
+  .vcover .play{
+    width:92px; height:92px; border-radius:50%; display:grid; place-items:center;
+    background:rgba(255,253,244,.92); box-shadow:0 10px 26px -8px rgba(87,69,39,.5);
+    transition:transform .3s var(--ease);
+  }
+  .vframe:hover .play{transform:scale(1.08)}
+  .vcover .play svg{margin-left:6px}
+  .vframe.playing .vcover{opacity:0; pointer-events:none}
+  .vlen{
+    position:absolute; right:14px; bottom:14px; background:rgba(87,69,39,.78); color:#FFF9E8;
+    font-size:13px; padding:3px 13px; border-radius:999px; letter-spacing:1px; z-index:2;
+  }
+  .vbody{padding:20px 28px 24px; display:flex; align-items:flex-start; gap:26px; flex-wrap:wrap}
+  .vbody .vt{flex:1 1 340px}
+  .vbody h2{font-size:25px; letter-spacing:3px}
+  .vbody .theme{font-size:14px; color:var(--ink-soft); margin:4px 0 12px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    font-size:12.5px; padding:4px 13px; border-radius:999px; letter-spacing:1px;
+    background:rgba(255,253,246,.6); color:var(--ink-soft); border:1px solid rgba(255,255,255,.7);
+  }
+  .chip b{color:var(--honey); font-weight:600}
+
+  /* ===== 游戏横幅（视频下方） ===== */
+  .gcard{
+    margin-top:26px; position:relative; background:var(--glass); border-radius:26px;
+    border:1px solid var(--glass-line); box-shadow:var(--glass-shadow); text-decoration:none;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    color:var(--ink); display:flex; align-items:center; gap:24px; overflow:hidden;
+    padding:24px 28px; transition:transform .35s var(--ease), box-shadow .35s;
+  }
+  .gcard:hover{transform:translateY(-5px); box-shadow:0 34px 70px -24px rgba(150,105,30,.42), inset 0 1px 0 rgba(255,255,255,.85)}
+  .gico{
+    flex:0 0 auto; width:84px; height:84px; border-radius:24px; display:grid; place-items:center;
+    background:var(--glass-strong); border:1px solid var(--glass-line); box-shadow:0 14px 30px -14px rgba(150,105,30,.4), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .gmain{flex:1 1 380px}
+  .gtag{
+    display:inline-block; font-size:11px; letter-spacing:2px; color:#FFFDF4;
+    background:var(--coral); padding:2px 11px; border-radius:999px; margin-bottom:8px;
+  }
+  .ghint{font-size:12.5px; letter-spacing:2px; color:var(--honey); margin-bottom:2px}
+  .gmain h3{font-size:24px; letter-spacing:2px}
+  .gmain p{font-size:14px; color:var(--ink-soft); margin:4px 0 10px}
+  .gplay{
+    flex:0 0 auto; font-size:15px; letter-spacing:3px; padding:14px 30px; border-radius:999px;
+    background:var(--gold-grad); color:#FFFDF4; box-shadow:0 16px 30px -12px rgba(143,103,22,.6), inset 0 7px 12px rgba(255,255,255,.36), inset 0 -7px 12px rgba(110,74,12,.28);
+    transition:transform .25s var(--ease), box-shadow .25s;
+  }
+  .gcard:hover .gplay{transform:translateY(-2px); box-shadow:0 16px 30px -10px rgba(184,134,43,.8)}
+
+  /* 上/下一节 */
+  .pn{display:flex; justify-content:space-between; gap:14px; margin-top:34px; flex-wrap:wrap}
+  .cta{
+    display:inline-block; text-decoration:none; font-size:14px; letter-spacing:3px; padding:12px 26px; border-radius:999px;
+    transition:transform .25s var(--ease), box-shadow .25s;
+  }
+  .cta.main{background:var(--gold-grad); color:#FFFDF4; box-shadow:0 18px 36px -12px rgba(143,103,22,.62), inset 0 8px 14px rgba(255,255,255,.38), inset 0 -8px 14px rgba(110,74,12,.3)}
+  .cta.main:active{box-shadow:inset 0 6px 16px rgba(110,74,12,.4), inset 0 -4px 10px rgba(255,255,255,.2), 0 8px 18px -10px rgba(143,103,22,.5); filter:brightness(.97)}
+  .cta.ghost2{color:var(--ink-soft); border:1px solid var(--glass-line); background:var(--glass-strong); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 14px 30px -16px rgba(150,105,30,.4), inset 0 1px 0 rgba(255,255,255,.85)}
+  .cta.ghost2:active{transform:translateY(0) scale(.97)}
+  .cta:hover{transform:translateY(-3px)}
+
+  footer{
+    text-align:center; color:var(--ink-soft); font-size:13px; letter-spacing:1px;
+    padding:30px 20px 44px; border-top:1px solid rgba(184,134,43,.16); max-width:820px; margin:0 auto;
+  }
+  footer .kai{font-size:17px; color:var(--ink)}
+
+
+  /* ===== 玻璃深度片（与主页同语言） ===== */
+  main{position:relative; z-index:1}
+  .dsheet{
+    position:fixed; z-index:0; pointer-events:none; border-radius:26px;
+    background:var(--glass); border:1px solid var(--glass-line);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    box-shadow:var(--glass-shadow); opacity:.85;
+  }
+  .dsheet::after{content:""; position:absolute; left:10%; right:10%; top:0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
+  @keyframes ds-drift{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-16px) rotate(var(--rot,0deg))}}
+  .dsheet.a{width:230px;height:160px;top:16%;left:-70px;--rot:-6deg;animation:ds-drift 11s ease-in-out infinite}
+  .dsheet.b{width:170px;height:120px;top:58%;right:-60px;--rot:5deg;animation:ds-drift 14s 2s ease-in-out infinite}
+  @media (max-width:900px){
+    .gcard{flex-direction:column; align-items:flex-start}
+    .nav-links{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important; transition:none!important}
+    .no-sda .reveal{opacity:1; transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<span class="dsheet a" aria-hidden="true"></span>
+<span class="dsheet b" aria-hidden="true"></span>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="index.html">
+    <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#EDC25C"/><path d="M7 13 C10 9 20 9 23 13 M6.5 17 C11 13.5 19 13.5 23.5 17 M9 21 C12 17.5 18 17.5 21 21" fill="none" stroke="#B8862B" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span class="bt">毡语·饰界</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">主页</a>
+    <a href="section1.html">第一节</a>
+    <a class="here" href="section2.html">第二节</a>
+    <a href="section3.html">第三节</a>
+    <a href="process.html">工序总览</a>
+  </div>
+</nav>
+
+<main>
+  <div class="sec-head reveal">
+    <span class="tag">第二节</span><span class="line"></span>
+  </div>
+
+  <div class="vcard reveal">
+    <div class="vframe" data-video>
+      <video controls preload="metadata" poster="poster_v2.jpg" src="../videos/v2_立体篇.mp4"></video>
+      <div class="vcover"><div class="play"><svg width="28" height="30" viewBox="0 0 22 24"><path d="M2 2 L20 12 L2 22 Z" fill="#B8862B"/></svg></div></div>
+      <span class="vlen">57 秒</span>
+    </div>
+    <div class="vbody">
+      <div class="vt">
+        <h2>视频二 · 立体篇</h2>
+        <p class="theme">立体成型 · 细节刻画 · 部件组装</p>
+        <div class="chips"><span class="chip"><b>1</b> 收拢成圆</span><span class="chip"><b>2</b> 五官端正</span></div>
+      </div>
+    </div>
+  </div>
+
+  <a class="gcard reveal" href="game2_poke.html">
+    <div class="gico"><svg width="44" height="44" viewBox="0 0 34 34"><rect x="5" y="24" width="24" height="4" rx="2" fill="#D9C58F"/><path d="M17 24 C8 24 7 15 10 12 C12 10 15 11 17 13 C19 11 22 10 24 12 C27 15 26 24 17 24Z" fill="#E3B579" stroke="#8A7550" stroke-width="1.3"/><g stroke="#C97B5D" stroke-width="1.7" stroke-linecap="round"><line x1="13" y1="8" x2="12" y2="4"/><line x1="21" y1="8" x2="22" y2="4"/></g></svg></div>
+    <div class="gmain">
+      <span class="gtag">第二节 · 互动游戏</span>
+      <p class="ghint">第二节学完，来练戳制 →</p>
+      <h3>戳制模拟器</h3>
+      <p>把鼠标当毡针，把蓬松毛团一点点收拢成规整的圆球或半球</p>
+      <div class="chips"><span class="chip"><b>·</b> 球形成型</span><span class="chip"><b>·</b> 半球毡球</span><span class="chip"><b>·</b> 参考圆比对</span></div>
+    </div>
+    <span class="gplay">进入游戏 →</span>
+  </a>
+
+  <div class="pn reveal">
+    <a class="cta ghost2" href="section1.html">← 上一节</a><a class="cta main" href="section3.html">进入第三节 →</a>
+  </div>
+</main>
+
+<footer>
+  <p class="kai">「毡化，是数万次微小摩擦的累积。」</p>
+</footer>
+
+<script>
+const SDA = window.CSS && CSS.supports && CSS.supports('animation-timeline','view()');
+if(!SDA) document.documentElement.classList.add('no-sda');
+
+const nav = document.getElementById('nav');
+const progress = document.getElementById('progress');
+function onScroll(){
+  nav.classList.toggle('scrolled', scrollY > 30);
+  if(!SDA){
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = 'scaleX(' + (max>0 ? scrollY/max : 0) + ')';
+  }
+}
+addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+if(!SDA){
+  const revs = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(es=>{
+      es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+    },{threshold:.15});
+    revs.forEach(el=>io.observe(el));
+  }else revs.forEach(el=>el.classList.add('in'));
+}
+
+const frames = document.querySelectorAll('[data-video]');
+frames.forEach(f=>{
+  const v = f.querySelector('video');
+  f.addEventListener('click', ()=>{
+    if(v.paused){ v.play(); }else v.pause();
+  });
+  v.addEventListener('play', ()=>f.classList.add('playing'));
+  v.addEventListener('pause', ()=>f.classList.remove('playing'));
+  v.addEventListener('ended', ()=>f.classList.remove('playing'));
+});
+</script>
+</body>
+</html>

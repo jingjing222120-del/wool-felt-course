@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FAF3E3">
+<link rel="icon" href="data:,">
+<title>镶嵌工序挑战 · 毡语工坊</title>
+<style>
+  :root{
+    --bg:#FAF3E3; --card:#FFFDF4;
+    --ink:#574527; --ink-soft:#8A7550;
+    --butter:#EDC25C; --butter-d:#D9A83C; --honey:#B8862B;
+    --sage:#8FA57F; --coral:#C97B5D;
+    --glass:rgba(255,252,242,.62); --glass-line:rgba(255,255,255,.78);
+    --glass-shadow:0 16px 40px -20px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  *{margin:0;padding:0;box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    background:linear-gradient(180deg,#FBF6EA,#F6EDD6);
+    color:var(--ink); min-height:100vh;
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    display:flex; flex-direction:column; align-items:center; padding:14px 14px 40px;
+  }
+  h1,.kai{font-family:"KaiTi","STKaiti",serif}
+  .top{width:100%; max-width:460px; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+  .back{
+    text-decoration:none; color:var(--ink-soft); font-size:13px; letter-spacing:2px;
+    border:1px solid var(--glass-line); border-radius:999px; padding:8px 16px;
+    background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 20px -12px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .top h1{font-size:20px; letter-spacing:3px}
+  .top h1 small{display:block; font-size:11px; color:var(--ink-soft); letter-spacing:1px; font-weight:400}
+
+  .dots{width:100%; max-width:460px; display:flex; gap:5px; margin-bottom:10px; align-items:center}
+  .dot{flex:1; height:7px; border-radius:999px; background:rgba(138,117,80,.18); transition:.4s}
+  .dot.on{background:linear-gradient(90deg,var(--butter),var(--butter-d))}
+  .dot.now{background:var(--honey); box-shadow:0 0 0 3px rgba(217,168,60,.25)}
+
+  .scene-wrap{
+    width:100%; max-width:460px; background:var(--glass); border-radius:22px; overflow:hidden;
+    border:1px solid var(--glass-line); box-shadow:var(--glass-shadow); position:relative;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    transition:box-shadow .3s, border-color .3s;
+  }
+  .scene-wrap.droptarget{border-color:var(--butter-d); box-shadow:0 0 0 4px rgba(237,194,92,.35), var(--glass-shadow)}
+  canvas{display:block; width:100%; touch-action:none}
+  .hintbar{
+    display:flex; align-items:flex-start; gap:9px; padding:10px 13px;
+    border-top:1px solid rgba(138,117,80,.14); background:rgba(250,243,227,.85); font-size:12.5px; line-height:1.5;
+  }
+  .hintbar .ic{flex:none; width:22px; text-align:center}
+  #hint b{color:var(--honey)}
+
+  .tray-label{width:100%; max-width:460px; margin:13px 0 7px; text-align:center; font-size:12.5px; color:var(--ink-soft); letter-spacing:2px}
+  .tray{
+    width:100%; max-width:460px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
+    background:var(--glass); border:1px solid var(--glass-line); border-radius:18px; padding:10px;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    box-shadow:var(--glass-shadow);
+  }
+  .prop{
+    width:76px; padding:8px 3px 6px; border-radius:14px; cursor:grab; user-select:none; -webkit-user-select:none;
+    background:rgba(255,253,246,.8); border:1.5px solid rgba(138,117,80,.22);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    transition:transform .2s, box-shadow .2s, border-color .2s;
+    touch-action:none;
+  }
+  .prop.sel{border-color:var(--butter-d); box-shadow:0 0 0 3px rgba(237,194,92,.35)}
+  .prop.used{opacity:.25; pointer-events:none; filter:grayscale(.6)}
+  .prop.shake{animation:shake .45s}
+  @keyframes shake{
+    20%{transform:translateX(-5px) rotate(-2deg)} 40%{transform:translateX(5px) rotate(2deg)}
+    60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}
+  }
+  .prop .nm{font-size:11px; color:var(--ink-soft); letter-spacing:1px; pointer-events:none}
+  .prop svg{pointer-events:none}
+
+  #ghost{
+    position:fixed; z-index:99; pointer-events:none; display:none;
+    width:64px; height:64px; border-radius:16px;
+    background:rgba(255,253,244,.95); border:2px solid var(--butter-d);
+    box-shadow:0 16px 32px -10px rgba(190,150,70,.6);
+    place-items:center; transform:translate(-50%,-50%) scale(1.05);
+  }
+
+  .modal{position:fixed; inset:0; background:rgba(87,69,39,.45); display:none; place-items:center; z-index:50; padding:20px}
+  .modal.show{display:grid}
+  .cardm{
+    background:var(--card); border-radius:22px; padding:28px 26px; max-width:380px; width:100%; text-align:center;
+    box-shadow:0 26px 60px -18px rgba(87,69,39,.55); animation:pop .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.8); opacity:0}}
+  .cardm h2{font-size:22px; letter-spacing:3px; margin-bottom:8px}
+  .cardm p{color:var(--ink-soft); font-size:14px; margin-bottom:16px}
+  .stars{font-size:30px; letter-spacing:6px; margin-bottom:12px}
+  .btnrow{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  .btn{
+    border:none; cursor:pointer; color:#FFFDF4; background:var(--honey); font-family:inherit;
+    font-size:14px; letter-spacing:3px; padding:12px 26px; border-radius:999px;
+    box-shadow:0 10px 20px -8px rgba(184,134,43,.6); text-decoration:none; display:inline-block;
+    transition:transform .2s;
+  }
+  .btn:active{transform:scale(.96)}
+  .btn.ghost{background:transparent; color:var(--ink-soft); border:1.5px solid rgba(138,117,80,.35); box-shadow:none}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="process.html">← 返回</a>
+  <h1>镶嵌工序挑战<small class="kai">吊坠制作全流程 · 对应三集视频</small></h1>
+</div>
+
+<div class="dots" id="dots"></div>
+
+<div class="scene-wrap" id="sceneWrap">
+  <canvas id="cv" width="420" height="440"></canvas>
+  <div class="hintbar"><span class="ic" id="hIc">🧶</span><span id="hint">从下方道具栏<b>拖拽道具</b>到场景里使用——按正确的工序完成吊坠镶嵌。</span></div>
+</div>
+
+<div class="tray-label">— 道具栏（拖到场景中使用，顺序由你决定）—</div>
+<div class="tray" id="tray"></div>
+
+<div id="ghost"></div>
+
+<div class="modal" id="modal">
+  <div class="cardm">
+    <div class="stars" id="stars">★★★</div>
+    <h2 class="kai" id="mTitle">吊坠镶嵌完成！</h2>
+    <p id="mText"></p>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="location.reload()">再挑战一次</button>
+      <a class="btn" href="index.html">返回主页</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 工序定义 ================= */
+const STEPS=[
+  {id:'ruler',  nm:'量尺',   act:'量取杯口内径', hint:'底托还没量过尺寸——先把<b>量尺</b>拖到场景里量一量杯口内径。'},
+  {id:'wool',   nm:'羊毛团', act:'撕取羊毛估量', hint:'尺寸知道了，该备料了——把<b>羊毛团</b>拖到工作垫上撕一团估量。'},
+  {id:'needle', nm:'戳针',   act:'戳制半球毡球', hint:'有了羊毛还不够，用<b>戳针</b>把它戳成半球毡球。'},
+  {id:'try',    nm:'试放',   act:'试放比对尺寸', hint:'球戳好了，先别急着粘——把它拖过去<b>试放</b>到杯口比对一下。'},
+  {id:'glue',   nm:'胶水',   act:'杯底点胶',     hint:'比对合适，可以粘了——先用<b>胶水</b>在杯底点胶（少量均匀）。'},
+  {id:'place',  nm:'坐入',   act:'半球坐入杯腔', hint:'胶点好了，把毡球<b>坐入</b>杯腔。'},
+  {id:'press',  nm:'按压',   act:'均匀按压就位', hint:'球放进去还没贴合，用<b>按压</b>让它底部与杯底贴合。'},
+  {id:'clock',  nm:'时钟',   act:'静置10分钟',   hint:'按压好了先别动——用<b>时钟</b>提醒自己静置10分钟等胶固化。'},
+  {id:'push',   nm:'轻推',   act:'固化后轻推测试', hint:'胶该固化好了，最后<b>轻推</b>测试一下牢不牢固。'},
+];
+const ICONS={
+  ruler:'<svg width="36" height="36" viewBox="0 0 40 40"><rect x="6" y="14" width="28" height="12" rx="3" fill="#FFF7DE" stroke="#8A7550" stroke-width="1.6"/><g stroke="#D9A83C" stroke-width="1.6"><line x1="12" y1="14" x2="12" y2="19"/><line x1="18" y1="14" x2="18" y2="21"/><line x1="24" y1="14" x2="24" y2="19"/><line x1="30" y1="14" x2="30" y2="21"/></g></svg>',
+  wool:'<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="21" r="11" fill="#F3DFAE" stroke="#C9A85C" stroke-width="1.5"/><path d="M11 18 C15 14 25 14 29 18 M10 23 C16 19 24 19 30 23 M13 28 C17 24 23 24 27 28" fill="none" stroke="#B8964E" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  needle:'<svg width="36" height="36" viewBox="0 0 40 40"><line x1="20" y1="8" x2="20" y2="30" stroke="#9AA4AD" stroke-width="3" stroke-linecap="round"/><ellipse cx="20" cy="7" rx="4.5" ry="3.5" fill="#C97B5D"/><path d="M14 34 C17 31 23 31 26 34" fill="none" stroke="#B8964E" stroke-width="2" stroke-linecap="round"/></svg>',
+  try:'<svg width="36" height="36" viewBox="0 0 40 40"><path d="M20 30 a9 9 0 0 1 0-18 a9 9 0 0 1 0 18Z" fill="#E8C48C" stroke="#B8964E" stroke-width="1.5"/><line x1="8" y1="34" x2="32" y2="34" stroke="#C97B5D" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M20 4 L20 9 M17 6.5 L20 9.5 L23 6.5" stroke="#8A7550" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+  glue:'<svg width="36" height="36" viewBox="0 0 40 40"><path d="M16 14 L24 14 L24 30 a3 3 0 0 1 -3 3 h-2 a3 3 0 0 1 -3 -3 Z" fill="#F6D9A0" stroke="#B8862B" stroke-width="1.5"/><rect x="17" y="8" width="6" height="6" rx="1.5" fill="#D9A83C"/><path d="M19 3 L21 3 L21 8 L19 8 Z" fill="#C97B5D"/></svg>',
+  place:'<svg width="36" height="36" viewBox="0 0 40 40"><path d="M20 12 a8 8 0 0 1 0 16 a8 8 0 0 1 0-16Z" fill="#E8C48C" stroke="#B8964E" stroke-width="1.5"/><path d="M20 28 L20 34 M16.5 31 L20 34.5 L23.5 31" stroke="#8A7550" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+  press:'<svg width="36" height="36" viewBox="0 0 40 40"><path d="M13 8 L13 16 M10 13 L13 16.5 L16 13" stroke="#8A7550" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M27 8 L27 16 M24 13 L27 16.5 L30 13" stroke="#8A7550" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M20 22 a8 8 0 0 1 0 14 a8 8 0 0 1 0-14Z" fill="#E8C48C" stroke="#B8964E" stroke-width="1.5"/></svg>',
+  clock:'<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="21" r="12" fill="#FFF7DE" stroke="#8A7550" stroke-width="1.6"/><line x1="20" y1="21" x2="20" y2="13" stroke="#C97B5D" stroke-width="2" stroke-linecap="round"/><line x1="20" y1="21" x2="26" y2="23" stroke="#8A7550" stroke-width="2" stroke-linecap="round"/><path d="M14 5 L10 8 M26 5 L30 8" stroke="#8A7550" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  push:'<svg width="36" height="36" viewBox="0 0 40 40"><path d="M20 24 a8 8 0 0 1 0-14 a8 8 0 0 1 0 14Z" fill="#E8C48C" stroke="#B8964E" stroke-width="1.5"/><path d="M33 17 L25 17 M28 13.5 L24.5 17 L28 20.5" stroke="#C97B5D" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+/* ================= 竖版场景几何（420×440） ================= */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=cv.width, H=cv.height;
+const BX=210;                     // 底托中心
+const RIM=176, CAV_B=222, CUP_B=242;   // 杯口沿 / 腔底 / 杯底
+const IN=64, OUT=78;              // 内外半宽
+const PADY=404;                   // 工作垫面
+const WX=332;                     // 右侧工作位
+const BALL_R=62;                  // 半球半径
+
+let applied=0;
+let mistakes=0;
+let anim=null;
+
+/* ================= 绘制 ================= */
+function drawNeedleAnim(x,y,p){
+  const d=38+62*(1-p);
+  ctx.save();
+  ctx.strokeStyle='#9AA4AD'; ctx.lineWidth=4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x,y-145); ctx.lineTo(x,y-d); ctx.stroke();
+  ctx.fillStyle='#C97B5D'; ctx.beginPath(); ctx.ellipse(x,y-155,11,9,0,0,7); ctx.fill();
+  ctx.restore();
+}
+function woolCloud(x,y,s,alpha=1){
+  ctx.save(); ctx.globalAlpha=alpha;
+  for(let i=0;i<12;i++){
+    const a=i/12*6.28+0.4, r=s*(0.55+0.4*((i*37)%7)/7);
+    ctx.fillStyle='#F3DFAE';
+    ctx.beginPath(); ctx.arc(x+Math.cos(a)*r, y+Math.sin(a)*r*0.6, s*0.42,0,7); ctx.fill();
+  }
+  ctx.fillStyle='#F3DFAE'; ctx.beginPath(); ctx.arc(x,y,s*0.62,0,7); ctx.fill();
+  ctx.strokeStyle='#B8964E'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(x,y,s*0.62,0,7); ctx.stroke();
+  for(let i=0;i<3;i++){
+    ctx.beginPath(); ctx.arc(x-s*0.3+i*s*0.3, y-s*0.15, s*0.3, 3.4, 5.6); ctx.stroke();
+  }
+  ctx.restore();
+}
+function dome(x,fy,r,alpha=1){
+  ctx.save(); ctx.globalAlpha=alpha;
+  const g=ctx.createRadialGradient(x-r*0.35,fy-r*0.8,4,x,fy-r*0.3,r*1.3);
+  g.addColorStop(0,'#F0D6A6'); g.addColorStop(1,'#D9B075');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(x,fy,r,Math.PI,2*Math.PI); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#B8964E'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='rgba(150,112,60,.28)';
+  for(let i=0;i<18;i++){
+    const a=(i*2.4)%(6.28), rr=r*Math.sqrt((i%11)/11)*0.95;
+    ctx.beginPath(); ctx.arc(x+rr*Math.cos(a), fy-Math.abs(Math.sin(a))*rr*0.92, 1.4,0,7); ctx.fill();
+  }
+  ctx.restore();
+}
+function bezel(){
+  const M='#C9CDD2', MD='#9AA1A8', CAV='#EFE6D2';
+  ctx.strokeStyle=MD; ctx.lineWidth=7; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(BX,RIM-3); ctx.lineTo(BX,RIM-46); ctx.stroke();
+  ctx.lineWidth=6;
+  ctx.beginPath(); ctx.arc(BX,RIM-57,12,0,7); ctx.stroke();
+  ctx.fillStyle=MD;
+  ctx.beginPath(); ctx.roundRect(BX-OUT,RIM-4,OUT*2,CUP_B-RIM+8,8); ctx.fill();
+  ctx.fillStyle=CAV;
+  ctx.beginPath(); ctx.roundRect(BX-IN,RIM,IN*2,CAV_B-RIM,6); ctx.fill();
+  ctx.fillStyle=M;
+  ctx.beginPath(); ctx.roundRect(BX-OUT,RIM-6,OUT*2,10,5); ctx.fill();
+}
+function checkMark(x,y,r,alpha=1){
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.strokeStyle='#8FA57F'; ctx.lineWidth=6; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(x-r*.7,y); ctx.lineTo(x-r*.12,y+r*.55); ctx.lineTo(x+r*.85,y-r*.55); ctx.stroke();
+  ctx.restore();
+}
+function arrow(x1,y1,x2,y2,color,w){
+  ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=w; ctx.lineCap='round';
+  const a=Math.atan2(y2-y1,x2-x1);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-9*Math.cos(a-0.45),y2-9*Math.sin(a-0.45));
+  ctx.lineTo(x2-9*Math.cos(a+0.45),y2-9*Math.sin(a+0.45));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function render(t){
+  ctx.clearRect(0,0,W,H);
+  // 背景墙 + 工作垫
+  ctx.fillStyle='#FBF4DF'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#F0E4C4';
+  ctx.beginPath(); ctx.roundRect(20,PADY,W-40,44,13); ctx.fill();
+  ctx.strokeStyle='rgba(138,117,80,.25)'; ctx.setLineDash([6,5]); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.roundRect(20,PADY,W-40,44,13); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='rgba(138,117,80,.55)'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='left';
+  ctx.fillText('工作垫', 32, PADY+27);
+
+  const n=applied;
+
+  if(n>=1) bezel();
+
+  /* 步骤1：量内径标注 */
+  if(n>=1){
+    ctx.save();
+    ctx.strokeStyle='rgba(184,134,43,.7)'; ctx.setLineDash([5,4]); ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(BX-IN,RIM-24); ctx.lineTo(BX-IN,CAV_B+12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(BX+IN,RIM-24); ctx.lineTo(BX+IN,CAV_B+12); ctx.stroke();
+    ctx.setLineDash([]);
+    arrow(BX-11,RIM-20,BX-IN+4,RIM-20,'rgba(184,134,43,.9)',2.4);
+    arrow(BX+11,RIM-20,BX+IN-4,RIM-20,'rgba(184,134,43,.9)',2.4);
+    ctx.fillStyle='#B8862B'; ctx.font='13px "KaiTi"'; ctx.textAlign='center';
+    ctx.fillText('杯口内径 Ø240', BX, RIM-34);
+    ctx.restore();
+  }
+
+  if(n===2) woolCloud(WX,PADY-30,42);
+
+  if(n>=3 && n<4) dome(WX,PADY-1,BALL_R*0.86);
+
+  if(n>=4 && n<5){
+    dome(BX,RIM-42,BALL_R*0.86);
+    ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(138,117,80,.5)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(BX,RIM-26); ctx.lineTo(BX,CAV_B); ctx.stroke(); ctx.restore();
+  }
+
+  if(n>=5 && n<6){
+    ctx.fillStyle='rgba(214,140,110,.9)';
+    [[BX-27,CAV_B-7],[BX+24,CAV_B-5],[BX-1,CAV_B-8]].forEach(([gx,gy])=>{
+      ctx.beginPath(); ctx.ellipse(gx,gy,7,4,0,0,7); ctx.fill();
+    });
+  }
+
+  if(n>=6) dome(BX,CAV_B+1,BALL_R);
+
+  if(n>=7 && n<8){
+    arrow(BX-34,RIM-92,BX-34,RIM-30-Math.sin(t/160)*4,'rgba(201,143,46,.9)',3);
+    arrow(BX+34,RIM-92,BX+34,RIM-30-Math.sin(t/160)*4,'rgba(201,143,46,.9)',3);
+  }
+
+  if(n>=8 && n<9){
+    const cx0=BX, cy0=RIM-98, r0=23;
+    ctx.fillStyle='#FFF7DE'; ctx.beginPath(); ctx.arc(cx0,cy0,r0,0,7); ctx.fill();
+    ctx.strokeStyle='#8A7550'; ctx.lineWidth=2.4; ctx.stroke();
+    const ha=-Math.PI/2 + (t/900)%(6.28);
+    ctx.strokeStyle='#C97B5D'; ctx.lineWidth=2.6; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(cx0,cy0); ctx.lineTo(cx0+Math.cos(ha)*r0*0.62, cy0+Math.sin(ha)*r0*0.62); ctx.stroke();
+    ctx.fillStyle='#8A7550'; ctx.font='12px "KaiTi"'; ctx.textAlign='center';
+    ctx.fillText('静置 10 分钟', cx0, cy0-32);
+  }
+
+  if(n>=9){
+    const pu=0.5+0.5*Math.sin(t/300);
+    arrow(BX-132,CAV_B-40,BX-BALL_R*0.8+4*pu,CAV_B-40,'rgba(201,123,93,.95)',3);
+    ctx.fillStyle='#B8862B'; ctx.font='13px "KaiTi"'; ctx.textAlign='center';
+    ctx.fillText('轻推不松动', BX-156, CAV_B-58);
+    checkMark(BX+118,RIM-72,11);
+    ctx.fillStyle='#8FA57F'; ctx.font='13.5px "KaiTi"';
+    ctx.fillText('镶嵌完成 · 居中贴合', BX+112, RIM-98);
+    ctx.save();
+    ctx.strokeStyle='#C9A85C'; ctx.lineWidth=4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(BX-2,RIM-66); ctx.quadraticCurveTo(BX-46,40,BX-104,22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(BX+2,RIM-66); ctx.quadraticCurveTo(BX+52,40,BX+108,22); ctx.stroke();
+    ctx.restore();
+  }
+
+  if(anim){
+    const p=Math.min(1,(t-anim.t0)/900);
+    if(anim.type==='needle') drawNeedleAnim(WX,PADY-58,1-p);
+    if(anim.type==='wool') woolCloud(WX,PADY-30,42,Math.min(1,p*2));
+    if(anim.type==='try'){
+      const fy=(PADY-1-BALL_R*0.86)+((RIM-42)-(PADY-1-BALL_R*0.86))*p;
+      dome(BX,fy,BALL_R*0.86);
+    }
+    if(anim.type==='place'){
+      const fy=(RIM-42)+((CAV_B+1)-(RIM-42))*p;
+      dome(BX,fy,BALL_R);
+    }
+    if(p>=1) anim=null;
+  }
+
+  ctx.fillStyle='rgba(87,69,39,.85)'; ctx.font='16px "KaiTi"'; ctx.textAlign='center';
+  ctx.fillText('吊坠镶嵌工位', W/2, 26);
+  ctx.fillStyle='rgba(138,117,80,.7)'; ctx.font='11.5px "Microsoft YaHei"';
+  ctx.fillText(`工序 ${Math.min(n,9)} / 9`, W/2, 45);
+}
+function loop(t){ render(t); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+/* ================= 道具栏 ================= */
+const tray=document.getElementById('tray');
+const ghost=document.getElementById('ghost');
+const hintEl=document.getElementById('hint');
+const dots=document.getElementById('dots');
+STEPS.forEach(()=>dots.appendChild(Object.assign(document.createElement('div'),{className:'dot'})));
+
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildTray(){
+  tray.innerHTML='';
+  shuffleArr([...STEPS.keys()]).forEach(si=>{
+    const s=STEPS[si];
+    const d=document.createElement('div');
+    d.className='prop'; d.dataset.id=s.id;
+    d.innerHTML=ICONS[s.id]+`<span class="nm">${s.nm}</span>`;
+    d.addEventListener('pointerdown',e=>startDrag(e,d,s));
+    tray.appendChild(d);
+  });
+  updateDots();
+}
+function updateDots(){
+  [...dots.children].forEach((el,i)=>{
+    el.classList.toggle('on',i<applied);
+    el.classList.toggle('now',i===applied);
+  });
+}
+function setHint(html,ic){
+  hintEl.innerHTML=html;
+  document.getElementById('hIc').textContent=ic||'🧶';
+}
+
+/* ================= 拖拽 + 点选（触摸友好：拖或点两种方式皆可） ================= */
+let drag=null;
+function startDrag(e,el,s){
+  e.preventDefault();
+  drag={el,step:s,sx:e.clientX,sy:e.clientY,moved:false};
+  try{el.setPointerCapture(e.pointerId);}catch(_){}
+}
+addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8) drag.moved=true;
+  if(drag.moved){
+    ghost.style.display='grid';
+    ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px';
+    ghost.innerHTML=ICONS[drag.step.id];
+    document.getElementById('sceneWrap').classList.add('droptarget');
+  }
+},{passive:true});
+addEventListener('pointerup',e=>{
+  if(!drag)return;
+  const d=drag; drag=null;
+  ghost.style.display='none';
+  document.getElementById('sceneWrap').classList.remove('droptarget');
+  const wrap=document.getElementById('sceneWrap').getBoundingClientRect();
+  const overCanvas = e.clientX>=wrap.left && e.clientX<=wrap.right && e.clientY>=wrap.top && e.clientY<=wrap.bottom;
+  if(d.moved && overCanvas){ attempt(d.step, d.el); return; }
+  if(!d.moved){
+    const was=d.el.classList.contains('sel');
+    document.querySelectorAll('.prop').forEach(p=>p.classList.remove('sel'));
+    if(!was){
+      d.el.classList.add('sel');
+      setHint(`已选中「${d.step.nm}」——点击上方场景使用它`,'☝️');
+    }
+  }
+},{passive:true});
+cv.addEventListener('pointerdown',e=>{
+  const sel=document.querySelector('.prop.sel');
+  if(sel){
+    const s=STEPS.find(x=>x.id===sel.dataset.id);
+    if(s) attempt(s,sel);
+  }
+});
+
+/* ================= 判定 ================= */
+function attempt(step,el){
+  const need=STEPS[applied];
+  if(step.id===need.id){
+    el.classList.add('used'); el.classList.remove('sel');
+    anim={type:step.id,t0:performance.now()};
+    applied++;
+    updateDots();
+    if(navigator.vibrate) try{navigator.vibrate(15)}catch(_){}
+    if(applied<9){
+      setHint(`✔ ${step.act}——下一道：<b>${STEPS[applied].act}</b>`,'✅');
+    }else{
+      setHint('✔ 全部工序完成！','🎉');
+      setTimeout(finish,1400);
+    }
+  }else{
+    mistakes++;
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    setHint(`✗ 现在还不到「${step.act}」的时候。${need.hint}`,'⚠️');
+  }
+}
+function finish(){
+  const star=mistakes===0?'★★★':mistakes<=2?'★★':'★';
+  document.getElementById('stars').textContent=star;
+  document.getElementById('mTitle').textContent='吊坠镶嵌完成！';
+  document.getElementById('mText').innerHTML=
+    `9 道工序全部正确（失误 ${mistakes} 次）。<br>口诀：<b>量径 → 备料 → 戳球 → 试放 → 点胶 → 坐入 → 按压 → 静置 → 轻推</b>。`;
+  document.getElementById('modal').classList.add('show');
+}
+buildTray();
+</script>
+</body>
+</html>

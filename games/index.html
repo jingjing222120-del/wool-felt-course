@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>if(!/\/m\//.test(location.pathname)&&/Android|iPhone|Mobile/i.test(navigator.userAgent))location.replace(location.href.replace(/([^\/]+\.html)(\?.*)?$/,"m/$1$2"));</script>
+<link rel="icon" href="data:,">
+<title>毡语·饰界 · 羊毛毡课程学习工坊</title>
+<style>
+  :root{
+    --bg:#FBF6EA;
+    --ink:#4A3A20; --ink-soft:#8A7550; --ink-faint:#B3A07A;
+    --butter:#EDC25C; --butter-d:#D9A83C; --honey:#B8862B; --honey-d:#8F6716;
+    --sage:#A9BC8B; --coral:#C97B5D;
+    --gold-grad:linear-gradient(120deg,#D9A83C,#B8862B 55%,#8F6716);
+    --glass:rgba(255,252,242,.55);
+    --glass-strong:rgba(255,253,246,.72);
+    --glass-line:rgba(255,255,255,.75);
+    --glass-shadow:0 24px 60px -24px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.8);
+    --ease:cubic-bezier(.22,.9,.24,1);
+    --ease-out-expo:cubic-bezier(.16,1,.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth; overflow-x:hidden; overflow-x:clip}
+  body{
+    background:linear-gradient(180deg,#FBF6EA,#F6EDD6);
+    color:var(--ink); font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.7; overflow-x:hidden; min-height:100vh;
+  }
+  .kai{font-family:"KaiTi","STKaiti",serif}
+
+  /* ===== 纸感噪点 ===== */
+  .grain{
+    position:fixed; inset:0; z-index:90; pointer-events:none; opacity:.05; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ========== 玻璃吸顶导航 ========== */
+  .nav{
+    position:sticky; top:0; z-index:110;
+    display:flex; align-items:center; gap:20px;
+    padding:14px clamp(18px,4vw,44px);
+    background:rgba(251,246,234,.55); backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid transparent;
+    transition:padding .4s var(--ease), background .4s, border-color .4s, box-shadow .4s;
+  }
+  .nav.scrolled{
+    padding:9px clamp(18px,4vw,44px);
+    background:rgba(255,253,246,.78);
+    border-bottom-color:rgba(184,134,43,.16);
+    box-shadow:0 12px 34px -18px rgba(150,105,30,.3);
+  }
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink)}
+  .brand .bt{font-family:"KaiTi",serif; font-size:20px; letter-spacing:3px; font-weight:700}
+  .nav-links{margin-left:auto; display:flex; gap:6px}
+  .nav-links a{
+    text-decoration:none; color:var(--ink-soft); font-size:14px; letter-spacing:2px;
+    padding:7px 16px; border-radius:999px; transition:color .25s, background .25s;
+  }
+  .nav-links a:hover{color:var(--ink); background:rgba(255,255,255,.6)}
+  .nav-links a.here{color:var(--honey-d); background:rgba(237,194,92,.35); font-weight:600}
+
+  /* ========== Hero：视频压底 + 多层玻璃错位 ========== */
+  .hero{
+    position:relative; min-height:calc(100vh - 62px);
+    display:flex; flex-direction:column; justify-content:center;
+    overflow:hidden;
+  }
+  .hero-media{position:absolute; inset:0; z-index:0}
+  .hero-media video{width:100%; height:100%; object-fit:cover; opacity:.9}
+  /* 三重奶油 veil：把深色视频"压"成浅色氛围纹理 */
+  .hero-veil{
+    position:absolute; inset:0; z-index:1;
+    background:
+      radial-gradient(ellipse 70% 60% at 30% 40%, rgba(251,246,234,.42) 0%, rgba(251,246,234,.78) 70%),
+      linear-gradient(180deg, rgba(251,246,234,.88) 0%, rgba(251,246,234,.62) 38%, rgba(248,240,220,.9) 100%);
+  }
+
+  .hero-stage{
+    position:relative; z-index:2;
+    max-width:1280px; width:100%; margin:0 auto;
+    padding:60px clamp(22px,5vw,56px) 120px;
+    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    align-items:center; gap:30px;
+  }
+  @media (max-width:920px){
+    .hero-stage{grid-template-columns:1fr; text-align:center; padding-bottom:90px}
+    .side-note{display:none}
+    .ball-wrap{margin:16px auto 0}
+    .hero-copy .cta-row{justify-content:center}
+    .sub{justify-content:center}
+  }
+
+  /* --- 玻璃深度片：鼠标+滚动双视差 --- */
+  .sheet{
+    position:absolute; border-radius:26px; pointer-events:none;
+    background:var(--glass);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--glass-line);
+    box-shadow:var(--glass-shadow);
+    will-change:transform;
+  }
+  .sheet.tint-honey{background:linear-gradient(135deg, rgba(244,205,110,.5), rgba(237,194,92,.28))}
+  .sheet.tint-sage{background:linear-gradient(135deg, rgba(196,212,164,.45), rgba(169,188,139,.25))}
+  .sheet.tint-coral{background:linear-gradient(135deg, rgba(236,170,140,.4), rgba(201,123,93,.22))}
+  .sheet::after{ /* 顶部高光缝 */
+    content:""; position:absolute; left:8%; right:8%; top:0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
+  }
+
+  /* --- 左栏文案 --- */
+  .hero-copy{position:relative; z-index:5}
+  @keyframes rise{from{opacity:0; transform:translateY(42px)}}
+  .hero-copy>*{animation:rise 1s var(--ease-out-expo) both}
+  .hero-copy>*:nth-child(2){animation-delay:.12s}
+  .hero-copy>*:nth-child(3){animation-delay:.24s}
+  .hero-copy>*:nth-child(4){animation-delay:.36s}
+
+  .badge{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:9px 22px; border-radius:999px;
+    font-size:13.5px; letter-spacing:3px; color:var(--ink-soft);
+    background:var(--glass-strong); border:1px solid var(--glass-line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 10px 26px -14px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  .badge .b-dot{width:7px; height:7px; border-radius:50%; background:var(--butter-d); animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1); opacity:1}50%{transform:scale(1.5); opacity:.55}}
+
+  /* --- 层叠挤出大标题：三层错位假 3D 深度 --- */
+  .title-stack{position:relative; display:inline-block; margin:26px 0 10px; animation:rise 1s .12s var(--ease-out-expo) both}
+  .title-stack .layer{
+    font-family:"KaiTi","STKaiti",serif; font-weight:700;
+    font-size:clamp(52px,7.4vw,98px); line-height:1.12; letter-spacing:6px;
+    white-space:nowrap;
+  }
+  .title-stack .l3{position:absolute; inset:0; color:rgba(184,134,43,.18); transform:translate(10px,12px); filter:blur(1px)}
+  .title-stack .l2{position:absolute; inset:0; color:rgba(217,168,60,.34); transform:translate(5px,6px)}
+  .title-stack .l1{position:relative; color:var(--ink); z-index:2;
+    text-shadow:0 2px 0 rgba(255,255,255,.7)}
+  .title-stack .l1 .ch{display:inline-block; cursor:default; transition:transform .35s var(--ease-out-expo), color .3s}
+  .title-stack .l1 .ch:hover{transform:translateY(-10px) rotate(-4deg) scale(1.08); color:var(--honey)}
+  .title-stack .dot{display:inline-block; width:.15em; height:.15em; border-radius:50%; background:var(--gold-grad); margin:0 .2em; vertical-align:.26em; box-shadow:0 4px 10px -2px rgba(184,134,43,.6)}
+  .title-stack .l2 .dot,.title-stack .l3 .dot{visibility:hidden}
+  @media (max-width:920px){
+    .title-stack .layer{white-space:normal}
+    .title-stack .l2,.title-stack .l3{display:none}
+  }
+
+  .sub{
+    display:flex; align-items:center; gap:14px;
+    color:var(--ink-soft); font-size:16px; letter-spacing:2.5px;
+  }
+  .sub::before{content:""; width:46px; height:1.5px; background:var(--gold-grad)}
+  .sub::after{content:""; width:46px; height:1.5px; background:var(--gold-grad)}
+
+  .cta-row{display:flex; gap:16px; margin-top:34px; flex-wrap:wrap}
+  .cta{
+    display:inline-flex; align-items:center; gap:8px;
+    text-decoration:none; font-size:15px; letter-spacing:3px; padding:15px 32px; border-radius:999px;
+    transition:transform .2s var(--ease), box-shadow .3s var(--ease);
+    will-change:transform;
+  }
+  .cta.main{
+    color:#FFFDF4; background:var(--gold-grad);
+    box-shadow:0 18px 38px -12px rgba(143,103,22,.55),
+               inset 0 8px 14px rgba(255,255,255,.35),
+               inset 0 -8px 14px rgba(110,74,12,.28),
+               0 0 0 1px rgba(255,255,255,.2) inset;
+  }
+  .cta.main:hover{transform:translateY(-3px); box-shadow:0 26px 48px -14px rgba(143,103,22,.6), inset 0 8px 14px rgba(255,255,255,.4), inset 0 -8px 14px rgba(110,74,12,.28)}
+  .cta.main:active{transform:translateY(0) scale(.97); box-shadow:inset 0 6px 16px rgba(110,74,12,.42), 0 8px 18px -10px rgba(143,103,22,.5)}
+  .cta.ghost2{
+    color:var(--ink-soft); background:var(--glass-strong);
+    border:1px solid var(--glass-line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 14px 30px -16px rgba(150,105,30,.4), inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  .cta.ghost2:hover{color:var(--ink); transform:translateY(-3px)}
+  .cta.ghost2:active{transform:translateY(0) scale(.97)}
+  .cta .arr{transition:transform .3s var(--ease)}
+  .cta:hover .arr{transform:translateX(5px)}
+
+  /* 竖排闲章 */
+  .side-note{
+    position:absolute; right:clamp(6px,3vw,40px); top:14%;
+    writing-mode:vertical-rl; font-family:"KaiTi",serif;
+    font-size:14px; letter-spacing:8px; color:var(--ink-faint);
+    border-right:1.5px solid rgba(184,134,43,.35); padding-right:12px; z-index:4;
+    animation:rise 1s .5s var(--ease-out-expo) both;
+  }
+
+  /* --- 右栏：可戳的大毡球（玻璃圆盘托底） --- */
+  .ball-stage{position:relative; z-index:5; justify-self:center}
+  .ball-disc{
+    position:absolute; inset:-7%; border-radius:50%;
+    background:var(--glass);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--glass-line);
+    box-shadow:var(--glass-shadow);
+    animation:rise 1s .2s var(--ease-out-expo) both;
+  }
+  .ball-disc::before{
+    content:""; position:absolute; inset:6%;
+    border-radius:50%; border:1.5px dashed rgba(184,134,43,.28);
+  }
+  .ball-wrap{
+    position:relative; width:min(430px,80vw); aspect-ratio:1; cursor:none;
+    animation:rise 1s .3s var(--ease-out-expo) both;
+  }
+  .ball-wrap canvas{display:block; width:100%; height:100%}
+  .ball-hint{
+    position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+    font-size:13.5px; letter-spacing:2px; color:var(--ink-soft); white-space:nowrap;
+    background:var(--glass-strong); border:1px solid var(--glass-line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    padding:7px 20px; border-radius:999px;
+    box-shadow:0 10px 26px -14px rgba(150,105,30,.4), inset 0 1px 0 rgba(255,255,255,.85);
+    transition:opacity .4s, color .3s;
+  }
+  .ball-hint b{color:var(--honey-d); font-weight:700}
+  .ball-hint.done{color:var(--honey-d)}
+
+  /* ========== 课程区：差速滚动的分层玻璃卡 ========== */
+  .courses{
+    position:relative; max-width:1280px; margin:0 auto;
+    padding:40px clamp(22px,5vw,56px) 90px;
+  }
+  .sec-head{display:flex; align-items:baseline; gap:18px; margin-bottom:44px}
+  .sec-head .no{font-family:"KaiTi",serif; font-size:15px; letter-spacing:4px; color:var(--honey); border:1px solid rgba(184,134,43,.4); border-radius:999px; padding:4px 14px; background:var(--glass-strong)}
+  .sec-head h2{font-family:"KaiTi",serif; font-size:clamp(26px,3.4vw,38px); letter-spacing:4px; color:var(--ink)}
+  .sec-head .rule{flex:1; height:1px; background:linear-gradient(90deg, rgba(184,134,43,.4), transparent)}
+
+  .card-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:26px; align-items:start}
+  @media (max-width:920px){.card-grid{grid-template-columns:1fr}}
+  .gcard{
+    position:relative; text-decoration:none; color:var(--ink);
+    border-radius:24px; overflow:hidden;
+    background:var(--glass); border:1px solid var(--glass-line);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:var(--glass-shadow);
+    transition:transform .5s var(--ease), box-shadow .5s var(--ease);
+    will-change:transform;
+  }
+  .cell:nth-child(2){margin-top:46px}          /* 阶梯错位 = 静态深度 */
+  .cell:nth-child(3){margin-top:92px}
+  @media (max-width:920px){.cell:nth-child(2),.cell:nth-child(3){margin-top:0}}
+  .gcard:hover{transform:translateY(-8px); box-shadow:0 34px 70px -24px rgba(150,105,30,.45), inset 0 1px 0 rgba(255,255,255,.85)}
+  .gcard .ph{position:relative; aspect-ratio:16/9; overflow:hidden}
+  .gcard .ph img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .8s var(--ease); filter:saturate(.96)}
+  .gcard:hover .ph img{transform:scale(1.06)}
+  .gcard .ph::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,252,242,.12), rgba(74,58,32,.18))}
+  .gcard .bd{padding:20px 22px 24px}
+  .gcard .tag{font-size:12px; letter-spacing:3px; color:var(--honey-d); background:rgba(237,194,92,.3); border-radius:999px; padding:3px 12px}
+  .gcard h3{font-family:"KaiTi",serif; font-size:22px; letter-spacing:2px; margin:12px 0 6px}
+  .gcard p{font-size:14px; color:var(--ink-soft)}
+  .gcard .go{display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:14px; letter-spacing:2px; color:var(--honey-d); font-weight:600}
+  .gcard .go .arr{transition:transform .3s var(--ease)}
+  .gcard:hover .go .arr{transform:translateX(5px)}
+
+  /* 漂浮绒球点缀（差速滚动） */
+  .float-puff{position:absolute; border-radius:50%; pointer-events:none; will-change:transform;
+    box-shadow:inset -6px -8px 14px rgba(140,100,30,.25), inset 5px 6px 10px rgba(255,255,255,.6), 0 12px 24px -10px rgba(150,105,30,.3)}
+
+  /* ========== CTA 区：已按用户要求移除 ========== */
+
+  footer{
+    text-align:center; padding:26px 20px 40px;
+    color:var(--ink-faint); font-size:13px; letter-spacing:3px;
+  }
+
+  /* 滚动渐显 */
+  @keyframes fadeUp{from{opacity:0; transform:translateY(36px)} to{opacity:1; transform:translateY(0)}}
+  .reveal{opacity:0}
+  .reveal.in{animation:fadeUp .9s var(--ease-out-expo) both}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important; transition:none!important}
+    .reveal{opacity:1}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="index.html">
+    <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#EDC25C"/><path d="M7 13 C10 9 20 9 23 13 M6.5 17 C11 13.5 19 13.5 23.5 17 M9 21 C12 17.5 18 17.5 21 21" fill="none" stroke="#B8862B" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span class="bt">毡语·饰界</span>
+  </a>
+  <div class="nav-links">
+    <a class="here" href="index.html">主页</a>
+    <a href="section1.html">第一节</a>
+    <a href="section2.html">第二节</a>
+    <a href="section3.html">第三节</a>
+    <a href="process.html">工序总览</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+
+  <!-- 第 0 层：视频压底 -->
+  <div class="hero-media">
+    <video autoplay muted loop playsinline preload="metadata" poster="poster_v1.jpg" src="../videos/bg_ambient.mp4"></video>
+  </div>
+  <div class="hero-veil"></div>
+
+  <!-- 第 1~3 层：玻璃深度片（data-depth=鼠标视差 / data-scroll=滚动视差） -->
+  <span class="sheet tint-honey" data-depth="14" data-scroll="-.06" style="width:300px;height:210px;top:12%;left:4%;transform:rotate(-5deg)"></span>
+  <span class="sheet"             data-depth="26" data-scroll="-.12" style="width:220px;height:160px;top:6%;right:8%;transform:rotate(4deg)"></span>
+  <span class="sheet tint-sage"   data-depth="38" data-scroll="-.18" style="width:180px;height:130px;bottom:14%;left:38%;transform:rotate(-3deg)"></span>
+  <span class="sheet tint-coral"  data-depth="20" data-scroll="-.09" style="width:260px;height:170px;bottom:8%;right:2%;transform:rotate(6deg)"></span>
+  <span class="sheet"             data-depth="46" data-scroll="-.22" style="width:130px;height:96px;top:44%;left:2%;transform:rotate(8deg)"></span>
+
+  <div class="hero-stage">
+    <div class="hero-copy">
+      <span class="badge"><span class="b-dot"></span>微型通识课 · 学习工坊</span>
+      <div class="title-stack" id="titleStack">
+        <span class="layer l3" aria-hidden="true">毡语·饰界</span>
+        <span class="layer l2" aria-hidden="true">毡语·饰界</span>
+        <span class="layer l1" id="title"></span>
+      </div>
+      <p class="sub">羊毛毡文创与首饰设计 · 视频学习 × 互动</p>
+      <div class="cta-row">
+        <a class="cta main" href="section1.html">开始第一节 <span class="arr">→</span></a>
+        <a class="cta ghost2" href="process.html">工序总览</a>
+      </div>
+    </div>
+
+    <div class="ball-stage">
+      <div class="ball-disc" data-depth="8" data-scroll="-.04"></div>
+      <div class="ball-wrap" id="ballWrap">
+        <canvas id="ball" width="640" height="640"></canvas>
+        <div class="ball-hint" id="hint">用鼠标当毡针 · <b>戳戳这颗羊毛球</b></div>
+      </div>
+    </div>
+  </div>
+
+  <span class="side-note kai">以针为笔 · 以毡作纸</span>
+</header>
+
+<section class="courses">
+  <div class="sec-head reveal">
+    <span class="no">课程</span>
+    <h2>三节课 · 从纤维到首饰</h2>
+    <span class="rule"></span>
+  </div>
+
+  <span class="float-puff" data-scroll=".12" style="width:58px;height:58px;top:8%;right:6%;background:#EFC96A"></span>
+  <span class="float-puff" data-scroll=".2"  style="width:34px;height:34px;top:42%;left:3%;background:#C9D3AE"></span>
+  <span class="float-puff" data-scroll=".16" style="width:44px;height:44px;bottom:6%;right:14%;background:#E8B96B"></span>
+
+  <div class="card-grid">
+    <div class="cell" data-scroll="-.05">
+      <a class="gcard reveal" href="section1.html">
+        <span class="ph"><img src="poster_v1.jpg" alt="第一节 基础篇封面"></span>
+        <span class="bd">
+          <span class="tag">第一节 · 基础篇</span>
+          <h3>认识羊毛 · 混色与铺毛</h3>
+          <p>梳毛、配色、铺层——打好毡化的第一层基础。</p>
+          <span class="go">进入学习 <span class="arr">→</span></span>
+        </span>
+      </a>
+    </div>
+    <div class="cell" data-scroll="-.11">
+      <a class="gcard reveal" href="section2.html">
+        <span class="ph"><img src="poster_v2.jpg" alt="第二节 立体篇封面"></span>
+        <span class="bd">
+          <span class="tag">第二节 · 立体篇</span>
+          <h3>从平面到立体 · 塑形</h3>
+          <p>戳制的力度与角度，让蓬松的毛团立起来。</p>
+          <span class="go">进入学习 <span class="arr">→</span></span>
+        </span>
+      </a>
+    </div>
+    <div class="cell" data-scroll="-.17">
+      <a class="gcard reveal" href="section3.html">
+        <span class="ph"><img src="poster_v3.jpg" alt="第三节 成品篇封面"></span>
+        <span class="bd">
+          <span class="tag">第三节 · 成品篇</span>
+          <h3>镶嵌成饰 · 项链吊坠</h3>
+          <p>半球毡球坐入金属底托，完成属于你的首饰。</p>
+          <span class="go">进入学习 <span class="arr">→</span></span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>毡语·饰界 · 羊毛毡文创与首饰设计 · 微型通识课</footer>
+
+<script>
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= 标题逐字编排（l1 层） ================= */
+{
+  const h1 = document.getElementById('title');
+  const chars = '毡语·饰界';
+  [...chars].forEach((c,i)=>{
+    if(c==='·'){ const s=document.createElement('span'); s.className='ch dot'; s.textContent=''; h1.appendChild(s); return; }
+    const s=document.createElement('span'); s.className='ch'; s.textContent=c;
+    s.style.animation = reduceMotion ? '' : `rise .9s ${.15+i*.07}s var(--ease-out-expo) both`;
+    h1.appendChild(s);
+  });
+}
+
+/* ================= 导航收缩 ================= */
+const nav = document.getElementById('nav');
+addEventListener('scroll', ()=>nav.classList.toggle('scrolled', scrollY>30), {passive:true});
+
+/* ================= 双视差引擎：鼠标 depth + 滚动 scroll 差速 ================= */
+const parallaxEls = [...document.querySelectorAll('[data-depth],[data-scroll]')].map(el=>({
+  el, d:+(el.dataset.depth||0), s:+(el.dataset.scroll||0)
+}));
+if(!reduceMotion){
+  let tx=0, ty=0, cx=0, cy=0;
+  if(matchMedia('(pointer:fine)').matches){
+    addEventListener('mousemove', e=>{
+      tx=(e.clientX/innerWidth-.5)*2; ty=(e.clientY/innerHeight-.5)*2;
+    },{passive:true});
+  }
+  const tick=()=>{
+    cx+=(tx-cx)*.05; cy+=(ty-cy)*.05;
+    const vh=innerHeight;
+    for(const p of parallaxEls){
+      /* 基础 transform（旋转等）只在首帧捕获一次；空串用 undefined 哨兵防止每帧重读叠加 */
+      if(p._base===undefined) p._base = p.el.style.transform || '';
+      let x=0, y=0;
+      if(p.d){ x=-cx*p.d; y=-cy*p.d; }
+      if(p.s){
+        const r=p.el.getBoundingClientRect();
+        const off=(r.top + r.height/2 - vh/2) * p.s;
+        y+=off; x+=off*.3;
+      }
+      p.el.style.transform=`${p._base?p._base+' ':''}translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+/* ================= 滚动渐显 ================= */
+if(!reduceMotion){
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.18});
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    el.style.animationDelay=`${(i%3)*.1}s`;
+    io.observe(el);
+  });
+}else{
+  document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+}
+
+/* ================= 可戳的大毡球（支持多实例） ================= */
+function feltBall(wrapId, cvId, hintId){
+  const wrap=document.getElementById(wrapId);
+  if(!wrap) return;
+  const cv=document.getElementById(cvId);
+  const hint=document.getElementById(hintId);
+  const ctx=cv.getContext('2d');
+  const CX=320, CY=330, R=225;
+  const NEEDLE = 25;
+  let pokes=0, squash=0, vs=0;
+  let needle={x:CX, y:CY-R-60, down:0, tx:CX, ty:CY-R-60, in:false};
+  let parts=[];
+
+  const rng=Math.random;
+  const curls=Array.from({length:40},()=>({
+    x:(rng()-.5)*1.5, y:(rng()-.5)*1.5, r:14+rng()*40,
+    a0:rng()*Math.PI*2, a1:1.4+rng()*2.2, w:2.5+rng()*3, light:rng()<.45
+  })).filter(c=>Math.hypot(c.x,c.y)<.82);
+
+  function spawnFluff(x,y,n){
+    for(let i=0;i<n;i++){
+      const a=rng()*Math.PI*2, sp=1.5+rng()*4.5;
+      parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.2,s:3+rng()*7,life:1,r:rng()*6.28,vr:(rng()-.5)*.25});
+    }
+  }
+
+  function poke(x,y){
+    pokes++;
+    vs-=.32;
+    spawnFluff(x,y,10+(rng()*6|0));
+    if(navigator.vibrate) try{navigator.vibrate(12)}catch(_){}
+    const pct=Math.min(100, Math.round(pokes/NEEDLE*100));
+    if(pokes>=NEEDLE){
+      hint.classList.add('done');
+      hint.innerHTML='✦ 毡化完成 · 这颗球就是<b>第一节</b>要教你做的 →';
+      spawnFluff(CX,CY,50);
+    }else{
+      hint.innerHTML=`已戳 <b>${pokes}</b> 针 · 毡化 <b>${pct}%</b>`;
+    }
+  }
+
+  function pos(e){
+    const r=cv.getBoundingClientRect();
+    return [(e.clientX-r.left)/r.width*640, (e.clientY-r.top)/r.height*640];
+  }
+  wrap.addEventListener('pointermove', e=>{
+    [needle.tx,needle.ty]=pos(e); needle.in=true;
+  });
+  wrap.addEventListener('pointerleave', ()=>needle.in=false);
+  wrap.addEventListener('pointerdown', e=>{
+    const [x,y]=pos(e);
+    needle.tx=x; needle.ty=y; needle.down=1;
+    if(Math.hypot(x-CX,y-CY)<R*1.06) poke(x,y);
+  });
+  addEventListener('pointerup', ()=>needle.down=0);
+
+  let t=0;
+  function frame(){
+    t+=.016;
+    const k=.14, c=.18;
+    vs+=(-k*squash - c*vs); squash+=vs;
+    parts=parts.filter(p=>p.life>0);
+    for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=.12; p.vx*=.985; p.life-=.02; p.r+=p.vr; }
+
+    ctx.clearRect(0,0,640,640);
+    const fuzz=Math.max(0,1-pokes/NEEDLE);
+    const sq=1+squash;
+
+    ctx.save();
+    ctx.translate(CX, CY+R+22);
+    ctx.scale(1-squash*.4, 1);
+    const shg=ctx.createRadialGradient(0,0,10, 0,0,R*.85);
+    shg.addColorStop(0,'rgba(150,112,40,.15)'); shg.addColorStop(1,'rgba(150,112,40,0)');
+    ctx.fillStyle=shg;
+    ctx.beginPath(); ctx.ellipse(0,0,R*.85-squash*30,26-squash*7,0,0,7); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(CX,CY); ctx.scale(2-sq, sq); ctx.translate(-CX,-CY);
+
+    const wob = fuzz;
+    const silhouette=()=>{
+      ctx.beginPath();
+      const N=180;
+      for(let i=0;i<=N;i++){
+        const a=i/N*Math.PI*2;
+        const r=R*(1 + wob*(.014*Math.sin(a*7+t*.6) + .009*Math.sin(a*11-t*.4+2)));
+        const x=CX+Math.cos(a)*r, y=CY+Math.sin(a)*r;
+        i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      }
+      ctx.closePath();
+    };
+
+    ctx.save();
+    ctx.filter='blur(10px)';
+    ctx.globalAlpha=.4;
+    ctx.fillStyle='#F3CE7E';
+    ctx.translate(CX,CY); ctx.scale(1.04,1.04); ctx.translate(-CX,-CY);
+    silhouette();
+    ctx.fill();
+    ctx.restore();
+
+    silhouette();
+    const g=ctx.createRadialGradient(CX-R*.34,CY-R*.44,R*.04, CX,CY,R*1.08);
+    g.addColorStop(0,'#FFF6DC');
+    g.addColorStop(.34,'#F9DFA0');
+    g.addColorStop(.66,'#F0C36A');
+    g.addColorStop(.9,'#E2A94C');
+    g.addColorStop(1,'#D89E44');
+    ctx.fillStyle=g; ctx.fill();
+
+    ctx.save();
+    silhouette(); ctx.clip();
+
+    ctx.globalCompositeOperation='screen';
+    const ig=ctx.createRadialGradient(CX+R*.1,CY+R*.28,R*.05, CX+R*.06,CY+R*.2,R*.95);
+    ig.addColorStop(0,'rgba(255,226,150,.5)');
+    ig.addColorStop(.55,'rgba(255,214,140,.16)');
+    ig.addColorStop(1,'rgba(255,214,140,0)');
+    ctx.fillStyle=ig; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+
+    const blush=ctx.createRadialGradient(CX+R*.45,CY-R*.3,0, CX+R*.45,CY-R*.3,R*.55);
+    blush.addColorStop(0,'rgba(242,158,128,.16)'); blush.addColorStop(1,'rgba(242,158,128,0)');
+    ctx.fillStyle=blush; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    const sage=ctx.createRadialGradient(CX-R*.5,CY+R*.42,0, CX-R*.5,CY+R*.42,R*.55);
+    sage.addColorStop(0,'rgba(164,186,128,.15)'); sage.addColorStop(1,'rgba(164,186,128,0)');
+    ctx.fillStyle=sage; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    ctx.globalCompositeOperation='source-over';
+
+    const eg=ctx.createRadialGradient(CX,CY,R*.7, CX,CY,R*1.1);
+    eg.addColorStop(0,'rgba(170,116,36,0)'); eg.addColorStop(1,'rgba(170,116,36,.16)');
+    ctx.fillStyle=eg; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+
+    ctx.globalCompositeOperation='screen';
+    const rim=ctx.createRadialGradient(CX-R*.28,CY-R*.34,R*.72, CX-R*.1,CY-R*.12,R*1.28);
+    rim.addColorStop(0,'rgba(255,244,214,0)');
+    rim.addColorStop(.82,'rgba(255,240,200,.05)');
+    rim.addColorStop(.96,'rgba(255,246,220,.38)');
+    rim.addColorStop(1,'rgba(255,246,220,0)');
+    ctx.fillStyle=rim; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+
+    const hg=ctx.createRadialGradient(CX-R*.36,CY-R*.46,6, CX-R*.36,CY-R*.46,R*.8);
+    hg.addColorStop(0,'rgba(255,252,240,.75)');
+    hg.addColorStop(.4,'rgba(255,250,232,.28)');
+    hg.addColorStop(1,'rgba(255,250,232,0)');
+    ctx.fillStyle=hg; ctx.fillRect(CX-R*1.6,CY-R*1.6,R*3.2,R*3.2);
+    ctx.globalCompositeOperation='source-over';
+
+    ctx.lineCap='round';
+    for(const c of curls){
+      const cx2=CX+c.x*R, cy2=CY+c.y*R;
+      const al=(c.light?.2:.1)*(.45+fuzz*.55);
+      ctx.strokeStyle=c.light?`rgba(255,250,228,${al})`:`rgba(186,132,44,${al})`;
+      ctx.lineWidth=c.w*.8;
+      ctx.beginPath(); ctx.arc(cx2,cy2,c.r,c.a0,c.a0+c.a1); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+
+    for(const p of parts){
+      const al=Math.max(0,p.life);
+      ctx.globalAlpha=al*.85;
+      ctx.fillStyle='#F2DDA4';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill();
+      ctx.globalAlpha=al*.5;
+      ctx.fillStyle='#FBEFCB';
+      ctx.beginPath(); ctx.arc(p.x-p.s*.25,p.y-p.s*.25,p.s*.55,0,7); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    if(needle.in && !reduceMotion){
+      needle.x+=(needle.tx-needle.x)*.4; needle.y+=(needle.ty-needle.y)*.4;
+      const d=needle.down?26:0;
+      ctx.save(); ctx.translate(needle.x, needle.y+d);
+      ctx.rotate(.5);
+      ctx.strokeStyle='#9AA4AD'; ctx.lineWidth=5; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-72); ctx.stroke();
+      ctx.strokeStyle='rgba(154,164,173,.45)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(2,-18); ctx.lineTo(2,-34); ctx.stroke();
+      ctx.fillStyle='#C97B5D';
+      ctx.beginPath(); ctx.ellipse(0,-84,13,17,0,0,7); ctx.fill();
+      ctx.restore();
+      if(needle.down){
+        ctx.fillStyle='rgba(255,255,255,.75)';
+        ctx.beginPath(); ctx.arc(needle.x,needle.y+10,6,0,7); ctx.fill();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+  if(matchMedia('(pointer:coarse)').matches)
+    hint.innerHTML='用手指当毡针 · <b>点戳这颗羊毛球</b>';
+}
+feltBall('ballWrap','ball','hint');
+
+/* ================= reduced-motion：视频暂停 ================= */
+if(reduceMotion){
+  document.querySelectorAll('.hero-media video').forEach(v=>v.pause());
+}
+</script>
+</body>
+</html>

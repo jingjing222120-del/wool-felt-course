@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FAF3E3">
+<link rel="icon" href="data:,">
+<title>戳制模拟器 · 毡语工坊</title>
+<style>
+  :root{
+    --cream:#FAF3E3; --paper:#FFFDF4; --ink:#574527; --ink-soft:#8A7550;
+    --apricot:#E8A87C; --terra:#C98F2E; --moss:#8FA57F;
+    --glass:rgba(255,252,242,.62); --glass-line:rgba(255,255,255,.78);
+    --glass-shadow:0 16px 40px -20px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  *{margin:0;padding:0;box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    background:linear-gradient(180deg,#FBF6EA,#F6EDD6); color:var(--ink); min-height:100vh;
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    display:flex; flex-direction:column; align-items:center; padding:14px 14px 40px;
+  }
+  h1,.kai{font-family:"KaiTi","STKaiti",serif}
+  .top{width:100%; max-width:460px; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px}
+  .back{
+    text-decoration:none; color:var(--ink-soft); font-size:13px; letter-spacing:2px;
+    border:1px solid var(--glass-line); border-radius:999px; padding:8px 16px;
+    background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 20px -12px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .top h1{font-size:21px; letter-spacing:3px}
+  .top h1 small{display:block; font-size:11px; color:var(--ink-soft); letter-spacing:1px; font-weight:400}
+
+  .modes{width:100%; max-width:460px; display:flex; gap:10px; margin-bottom:12px}
+  .mode{
+    flex:1; text-align:center; padding:10px 6px; border-radius:16px; cursor:pointer;
+    background:var(--glass); border:1px solid var(--glass-line); transition:.25s;
+    font-size:13.5px; letter-spacing:1px; color:var(--ink-soft);
+    box-shadow:0 8px 20px -12px rgba(150,105,30,.35), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .mode small{display:block; font-size:10.5px; letter-spacing:1px; margin-top:2px; opacity:.8}
+  .mode.sel{border-color:var(--terra); color:var(--ink); background:rgba(184,134,43,.1); font-weight:600}
+
+  .stage-wrap{
+    width:100%; max-width:460px; background:var(--glass); border-radius:22px;
+    border:1px solid var(--glass-line); box-shadow:var(--glass-shadow);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    position:relative; overflow:hidden;
+  }
+  canvas{display:block; width:100%; touch-action:none}
+  .hud{position:absolute; top:12px; left:16px; pointer-events:none}
+  .hud .pc{font-family:"KaiTi",serif; font-size:26px; color:var(--terra); letter-spacing:2px}
+  .hud .pl{font-size:11px; color:var(--ink-soft); letter-spacing:2px}
+  .hud2{position:absolute; top:14px; right:16px; text-align:right; pointer-events:none}
+  .hud2 .pc{font-family:"KaiTi",serif; font-size:17px; color:var(--ink-soft)}
+
+  .panel{
+    padding:12px 14px; border-top:1px solid rgba(138,117,80,.14); background:rgba(255,251,242,.9);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  #tip{font-size:13.5px}
+  #tip b{color:var(--terra)}
+  .btn{
+    border:none; cursor:pointer; color:#fff; background:var(--terra);
+    font-size:14px; letter-spacing:3px; padding:12px 20px; border-radius:999px; font-family:inherit;
+    transition:transform .2s, box-shadow .2s;
+    box-shadow:0 8px 18px -8px rgba(184,134,43,.65);
+    text-decoration:none; display:inline-block;
+  }
+  .btn:active{transform:scale(.96)}
+  .btn.ghost{background:transparent; color:var(--ink-soft); border:1.5px solid rgba(138,117,80,.35); box-shadow:none}
+
+  .modal{position:fixed; inset:0; background:rgba(74,59,50,.45); display:none; place-items:center; z-index:50; padding:20px}
+  .modal.show{display:grid}
+  .card{
+    background:var(--paper); border-radius:22px; padding:28px 26px; max-width:360px; width:100%; text-align:center;
+    box-shadow:0 24px 60px -20px rgba(74,59,50,.5); animation:pop .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.8); opacity:0}}
+  .card h2{font-size:22px; letter-spacing:3px; margin-bottom:8px}
+  .card p{color:var(--ink-soft); font-size:14px; margin-bottom:16px}
+  .stars{font-size:30px; letter-spacing:6px; margin-bottom:12px}
+  .btnrow2{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="section2.html">← 返回</a>
+  <h1>戳制模拟器<small class="kai">蓬松 → 紧实 · 对应视频二 / 视频三</small></h1>
+</div>
+
+<div class="modes">
+  <div class="mode sel" id="mSphere">球形 · 视频二<small>撕团估量 → 边戳边收成圆</small></div>
+  <div class="mode" id="mDome">半球 · 视频三<small>底面平圆 → 穹顶微隆（吊坠中心）</small></div>
+</div>
+
+<div class="stage-wrap">
+  <canvas id="cv" width="420" height="470"></canvas>
+  <div class="hud"><div class="pc" id="pct">0%</div><div class="pl">收拢进度</div></div>
+  <div class="hud2"><div class="pc" id="pokes">戳 0 次</div></div>
+  <div class="panel">
+    <div id="tip"><b>怎么玩</b>：把手指当作毡针，对准毛团<b>连续点戳</b>——每戳一下，蓬松的纤维就向内收拢一分，直到表面规整、指压回弹。</div>
+    <button class="btn ghost" id="resetBtn">换一团毛</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <div class="stars">★★★</div>
+    <h2 class="kai" id="mTitle">毡化完成！</h2>
+    <p id="mText"></p>
+    <div class="btnrow2">
+      <button class="btn ghost" id="againBtn">再戳一颗</button>
+      <a class="btn" href="game3_order.html">下一关 →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=cv.width, H=cv.height;
+/* 竖版几何 */
+const CX=W/2, CY=252, R=104;
+const DOME_FY=352;
+let mode=0;
+let puffs=[], pokeCount=0, done=false;
+let anim={x:0,y:0,p:0};
+
+const WOOL='#D9B48F', WOOL_D='#B98F63';
+
+function targetPos(i,n){
+  const g=Math.PI*(3-Math.sqrt(5)), r=R*Math.sqrt((i+0.5)/n);
+  const a=g*i;
+  if(mode===0) return [CX+r*Math.cos(a), CY+r*Math.sin(a)*0.96];
+  return [CX+r*Math.cos(a)*0.98, DOME_FY-r*Math.sin(a)*0.92];
+}
+function reset(){
+  pokeCount=0; done=false; puffs=[];
+  for(let i=0;i<64;i++){
+    const ang=Math.random()*Math.PI*2;
+    const spread=R*1.7+Math.random()*60;
+    const sx=CX+Math.cos(ang)*spread*(0.55+Math.random()*0.55);
+    const sy=(mode===0?CY:DOME_FY-72)+Math.sin(ang)*spread*(0.3+Math.random()*0.45);
+    puffs.push({x:sx,y:sy,tx:0,ty:0,s:10+Math.random()*7,r:Math.random()*7});
+  }
+  layoutTargets();
+  document.getElementById('modal').classList.remove('show');
+  updateHUD();
+}
+function layoutTargets(){
+  puffs.forEach((p,i)=>{const[tx,ty]=targetPos(i,puffs.length); p.tx=tx; p.ty=ty;});
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('mSphere').classList.toggle('sel',m===0);
+  document.getElementById('mDome').classList.toggle('sel',m===1);
+  reset();
+}
+document.getElementById('mSphere').addEventListener('pointerdown',()=>setMode(0));
+document.getElementById('mDome').addEventListener('pointerdown',()=>setMode(1));
+document.getElementById('resetBtn').addEventListener('pointerdown',reset);
+document.getElementById('againBtn').addEventListener('pointerdown',reset);
+
+function updateHUD(){
+  const prog=progress();
+  document.getElementById('pct').textContent=Math.round(prog*100)+'%';
+  document.getElementById('pokes').textContent='戳 '+pokeCount+' 次';
+}
+function progress(){
+  let sum=0;
+  for(const p of puffs){
+    const d=Math.hypot(p.tx-p.x,p.ty-p.y);
+    sum+=Math.max(0,1-d/24);
+  }
+  return sum/puffs.length;
+}
+
+function drawCheck(x,y,r){
+  ctx.save(); ctx.strokeStyle='#8FA57F'; ctx.lineWidth=6; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(x-r*.7,y); ctx.lineTo(x-r*.15,y+r*.55); ctx.lineTo(x+r*.8,y-r*.5); ctx.stroke();
+  ctx.restore();
+}
+function render(t){
+  ctx.clearRect(0,0,W,H);
+  // 工作垫
+  ctx.fillStyle='#F0E4C4';
+  ctx.beginPath(); ctx.roundRect(26,428,W-52,44,13); ctx.fill();
+  ctx.strokeStyle='rgba(138,117,80,.25)'; ctx.setLineDash([6,5]); ctx.lineWidth=1.5;
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // 参考形虚线
+  ctx.save();
+  ctx.strokeStyle='rgba(184,134,43,.55)'; ctx.lineWidth=2; ctx.setLineDash([7,6]);
+  if(mode===0){ ctx.beginPath(); ctx.arc(CX,CY,R,0,7); ctx.stroke(); }
+  else{
+    ctx.beginPath(); ctx.arc(CX,DOME_FY,R,Math.PI,2*Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CX-R,DOME_FY); ctx.lineTo(CX+R,DOME_FY); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle='rgba(138,117,80,.6)'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
+  ctx.fillText(mode===0?'参考圆（比对圆度）':'参考形（穹顶微隆）', CX, mode===0?CY-R-12:DOME_FY-R-14);
+
+  const solid = done;
+  if(!solid){
+    for(const p of puffs){
+      ctx.save();
+      ctx.strokeStyle='rgba(217,180,143,.5)'; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(p.x,p.y);
+      ctx.lineTo(p.x+Math.cos(p.r)*p.s*1.7, p.y+Math.sin(p.r)*p.s*1.7); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle=WOOL;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.3)';
+      ctx.beginPath(); ctx.arc(p.x-p.s*.3,p.y-p.s*.3,p.s*.35,0,7); ctx.fill();
+    }
+  }else{
+    ctx.save();
+    const g=ctx.createRadialGradient(CX-32,mode===0?CY-36:DOME_FY-62,8,CX,mode===0?CY:DOME_FY-48,R*1.4);
+    g.addColorStop(0,'#E8C9A4'); g.addColorStop(1,WOOL_D);
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    if(mode===0) ctx.arc(CX,CY,R,0,7);
+    else{ ctx.arc(CX,DOME_FY,R,Math.PI,2*Math.PI); ctx.closePath(); }
+    ctx.fill();
+    ctx.strokeStyle=WOOL_D; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='rgba(122,95,63,.25)';
+    for(let i=0;i<36;i++){
+      const a=(i*2.4)%(Math.PI*2), rr=R*Math.sqrt((i%13)/13);
+      const px=CX+rr*Math.cos(a), py=(mode===0?CY:DOME_FY-16)+rr*Math.sin(a)*(mode===0?1:-0.9);
+      ctx.beginPath(); ctx.arc(px,py,1.4,0,7); ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle='#8FA57F'; ctx.font='14px "KaiTi"'; ctx.textAlign='center';
+    ctx.fillText('指压回弹 · 密度合格 ✓', CX, H-64);
+    drawCheck(CX+R+18, mode===0?CY-R:DOME_FY-R-4, 10);
+  }
+
+  // 戳针动画
+  if(anim.p>0){
+    const d=24+36*(1-anim.p);
+    ctx.save();
+    ctx.strokeStyle='#9AA4AD'; ctx.lineWidth=3.6; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(anim.x,anim.y-150); ctx.lineTo(anim.x,anim.y-d); ctx.stroke();
+    ctx.fillStyle='#C98F2E'; ctx.beginPath(); ctx.ellipse(anim.x,anim.y-160,10,9,0,0,7); ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.fillStyle='rgba(74,59,50,.85)'; ctx.font='17px "KaiTi"'; ctx.textAlign='center';
+  ctx.fillText(mode===0?'立体成型 · 边戳边收':'半球毡球 · 吊坠中心', W/2, 34);
+}
+function loop(t){ render(t); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+/* 交互（触摸即戳） */
+function ptr(e){
+  const r=cv.getBoundingClientRect();
+  return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];
+}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(done)return;
+  const[x,y]=ptr(e);
+  pokeCount++;
+  anim={x,y,p:1};
+  const tick=()=>{anim.p-=0.09; if(anim.p>0)requestAnimationFrame(tick);};
+  tick();
+  if(navigator.vibrate) try{navigator.vibrate(8)}catch(_){}
+  for(const p of puffs){
+    const d=Math.hypot(p.x-x,p.y-y);
+    let f=0.17;
+    if(d<R) f+=0.10;
+    p.x+=(p.tx-p.x)*f;
+    p.y+=(p.ty-p.y)*f;
+    p.s=Math.max(7,p.s-0.12);
+  }
+  updateHUD();
+  const pr=progress();
+  if(pr>=0.9 && pokeCount>=18){
+    done=true;
+    document.getElementById('mTitle').textContent = mode===0?'圆球毡化完成！':'半球毡化完成！';
+    document.getElementById('mText').innerHTML = mode===0
+      ? '蓬松毛团收拢成规整圆球：表面无深坑、密度均匀、指压回弹。<br>下一步可以刻画细节、组装部件了。'
+      : '底面平圆、穹顶微隆——正好坐入金属底托的杯腔。<br>接下来去「镶嵌工序挑战」完成镶嵌全流程！';
+    document.getElementById('modal').classList.add('show');
+    updateHUD();
+  }
+},{passive:false});
+reset();
+</script>
+</body>
+</html>
